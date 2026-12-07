@@ -149,6 +149,39 @@ The user asked Opus to make the M0 judgement calls overnight. Each item below is
 - Escalation: default consent "ask each time"; payload never has raw rows by default; 16 KiB cap; evals use a mock provider.
 - Known gaps for M2: over-escalation (sheet), SQL execution match 0.43, triage 0.3, slot match, p50 latency 3.2 s (target 3.0 s), E-15 8 GB device not tested.
 
+## M2 compute (2026-11-23, user decision)
+
+- All training runs on this laptop (M1 Pro 16 GB), MLX. No rented GPU. Time is not a constraint; slower runs are fine.
+- Training runs as a pausable job with a fixed memory cap: start / pause / resume / status. Pause = checkpoint and exit (frees memory); resume continues from the last checkpoint.
+- 4B tier trains with QLoRA (4-bit) to fit the cap.
+- Memory: training must not affect the user's day-to-day work. Default cap is low (about 6 GB of 16 GB) with background priority; a higher cap only when the user allows it (for example overnight).
+- Crew tasks for M2 run with the `cursor-orchestrator` skill (user choice 2026-11-23).
+- Teacher (2026-11-23, user decision): local Qwen3-14B 4-bit, night window only (~10-11 GB cap), never at the same time as training. Not Cursor/Codex/Gemini outputs (terms). Escape hatch: a few dollars of an open-model API only for email drafts, if spot-checks stay poor after filtering.
+
+## M2 Phase 0: public data check (2026-11-23)
+
+Checked on the Hugging Face API (licence tag, size, gate). Licences still to be read in full in T-03.
+
+| Skill | Dataset | Licence | Size | Use |
+|---|---|---|---|---|
+| Router | AmazonScience/massive | CC-BY-4.0 | 100K–1M | Map calendar/email/other intents to J1–J12 |
+| Router | clinc/clinc_oos | CC-BY-3.0 | 10K–100K | Out-of-scope requests for J12 |
+| Tool calls | Salesforce/xlam-function-calling-60k | CC-BY-4.0, gated (auto) | 60K | 10–20 % general tool-call mix |
+| Tool calls | glaiveai/glaive-function-calling-v2 | Apache-2.0 | 100K–1M | Optional |
+| Sheet | gretelai/synthetic_text_to_sql | Apache-2.0 | 100K–1M | Main SQL source: schema + inserts + gold SQL, runnable |
+| Sheet | b-mc2/sql-create-context | CC-BY-4.0 | 10K–100K | Extra SQL |
+| Sheet | xlangai/spider, birdsql/bird_mini_dev | CC-BY-SA-4.0 | 1K–10K | Harder SQL; share-alike, check before use |
+| Calendar | nvidia/Nemotron-RL-agent-calendar_scheduling | CC-BY-4.0 | 1K–10K | Time constraints ("before 11 am"); format differs |
+| Calendar | google-research-datasets/schema_guided_dstc8 | CC-BY-SA-4.0 | 10K–100K | Slot phrasing; share-alike |
+| Email | corbt/enron-emails | none tagged (Enron corpus is public record) | 100K–1M | Real thread bodies for summary/triage/drafts |
+| Email triage | weijianzhg/email-triage-action-seed | Apache-2.0 | 1K–10K | Synthetic, support-desk style; partial fit only |
+| Email summary | Yale-LILY/aeslc | unknown | 10K–100K | Skip unless licence is clear |
+
+- Not usable as-is: Salesforce/wikisql (licence unknown).
+- Gaps with no good public source: triage labels needs-reply / FYI / ignore, thread summaries, drafts in our format, escalation decisions. These need the teacher.
+- Base weights: Qwen/Qwen3.5-2B and -4B are Apache-2.0, not gated. google/functiongemma-270m-it is gated with manual approval (Gemma terms): the user must request access.
+- Memory: a local 14B teacher (~9 GB) does not fit the ~6 GB day-time cap.
+
 ## Next step
 
 - Roadmap approved 2026-11-20: `plans/roadmap.md` (M0 eval system → M5 alpha). Build later, starting with M0 tickets E-01 and E-02.
@@ -160,3 +193,15 @@ The user asked Opus to make the M0 judgement calls overnight. Each item below is
 - Fits budget: Qwen3.5 0.8B/2B/4B, Gemma 4 E2B, Phi-4-mini, FunctionGemma. Does not fit: Gemma 4 E4B (4.04 GB).
 - UI: GPUI + gpui-kit 0.10.0 used ~84 MiB idle vs ~205 MiB for Tauri (app + WebKit helpers); both have library date picker, multi-select and virtualised table.
 - Decisions taken from these results: Qwen3.5 base, fine-tuned FunctionGemma router, Tauri 2 + React + shadcn/ui (see Platform and Models).
+
+## M2 Phase 1: training setup (2026-11-23, done, not committed)
+
+- Plan: `plans/m2-data-strategy.md` (approved). Phase 1 = "Order of work" step 1.
+- Built `training/` (uv project, `donna-train` CLI: start / pause / resume / status / queue / window / launchd / adapter-check). Profiles in `training/configs/profiles.toml`: day 6 GB cap, background priority, no teacher; night 23:00–07:00, 10.5 GB cap, teacher allowed, trainer paused while the teacher runs, `caffeinate` held.
+- Memory cap: train jobs run through `donna_train.train_wrap` (`mx.set_memory_limit` from the profile); a detached watchdog (phys_footprint, RSS backstop) pauses over-cap jobs. Process RSS misses Metal memory (1.4 GB RSS vs 3.8 GB MLX in the check).
+- Adapter path proven: MLX LoRA on Qwen3.5-2B (mlx-lm 0.32.2) → PEFT → `convert_lora_to_gguf.py` from a pinned llama.cpp copy in `training/vendor/` (Homebrew ships no converter) → `llama-server --lora` on the 2B Q4_K_M GGUF. Report: `training/runs/adapter-check/report.json`.
+- Checks: training 16 tests, evals 142 tests, adapter-check pass.
+- Defaults for the plan's open questions (user kept them): night window 23:00–07:00; user reviews ~20 email rows per batch; Apache/CC-BY datasets only (no CC-BY-SA for now).
+- Not done yet: teacher (Qwen3-14B GGUF) and Qwen3.5-4B downloads (`training/scripts/download_weights.sh teacher qwen4b`); FunctionGemma needs Hugging Face access approval; launchd jobs written but not installed (`donna-train launchd`).
+- Uncommitted: `training/`, `.gitignore`, this file, `plans/m2-data-strategy.md`, `artifacts/`. Commit only after user approval.
+- Next phase: M2 Phase 2 "Data tooling" (fixture builder, converters, recipe runner, verify/filter, contamination check, review page), crew via `cursor-orchestrator`.

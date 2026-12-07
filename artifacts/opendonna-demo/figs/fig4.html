@@ -1,0 +1,48 @@
+<figure class="fig" id="fig-4">
+<div class="plate"><div class="ld-canvas">
+<svg class="dg" id="ev-svg" viewBox="0 0 960 320" role="img" aria-label="Eval loop from golden cases through donna-sut to scorecard and gate.">
+  <defs>
+    <marker id="ev-mk" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-n" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="ev-mka" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-a" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="ev-mkr" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-r" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="ev-mkw" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-w" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+  </defs>
+  <rect class="pl-g" x="160" y="40" width="700" height="150" rx="14"/>
+  <text class="plab plab-g" x="178" y="62">Eval harness</text>
+
+  <path class="e fl edge" id="ev-e-spec" data-to="n-run" d="M140,120 H179" marker-end="url(#ev-mk)"/>
+  <path class="e fl edge" id="ev-e-run" data-to="n-trace" d="M320,120 H369" marker-end="url(#ev-mk)"/>
+  <path class="e fl edge" id="ev-e-score" data-to="n-score" d="M500,120 H549" marker-end="url(#ev-mk)"/>
+  <path class="e fl edge" id="ev-e-card" data-to="n-card" d="M680,120 H719" marker-end="url(#ev-mk)"/>
+  <path class="e e-w fl edge" id="ev-e-gate" data-k="write" data-to="n-gate" d="M780,140 V218 Q780,224 774,224 H71 Q65,224 65,230 V250" marker-end="url(#ev-mkw)"/>
+  <path class="e e-a fl edge" id="ev-e-back" data-to="n-run" d="M520,290 V298 Q520,304 514,304 H256 Q250,304 250,298 V140" marker-end="url(#ev-mka)"/>
+
+  <g id="ev-traces"></g><g id="ev-beams"></g><g id="ev-rings"></g>
+
+  <g class="fl node" id="ev-n-spec"><rect class="nd" x="20" y="100" width="120" height="40" rx="10"/><text x="80" y="117" text-anchor="middle">Spec + golden</text><text class="tm" x="80" y="133" text-anchor="middle">dev / test</text></g>
+  <g class="fl node" id="ev-n-run"><rect class="nd" x="180" y="100" width="140" height="40" rx="10"/><text x="250" y="117" text-anchor="middle">Runner</text><text class="tm" x="250" y="133" text-anchor="middle">donna-sut</text></g>
+  <g class="fl node" id="ev-n-trace"><rect class="nd" x="370" y="100" width="130" height="40" rx="10"/><text x="435" y="124.5" text-anchor="middle">Trace</text></g>
+  <g class="fl node" id="ev-n-score"><rect class="nd" x="550" y="100" width="130" height="40" rx="10"/><text x="615" y="117" text-anchor="middle">Scorers</text><text class="tm" x="615" y="133" text-anchor="middle">golden · rubric</text></g>
+  <g class="fl node" id="ev-n-card"><rect class="nd" x="720" y="100" width="120" height="40" rx="10"/><text x="780" y="124.5" text-anchor="middle">Scorecard</text></g>
+  <g class="fl node" id="ev-n-gate"><rect class="nd" x="20" y="250" width="100" height="40" rx="10"/><text x="70" y="267" text-anchor="middle">Gate</text><text class="tm" x="70" y="283" text-anchor="middle">CI / safety</text></g>
+  <g class="fl node" id="ev-n-change"><rect class="nd" x="430" y="250" width="180" height="40" rx="10"/><text x="520" y="267" text-anchor="middle">Change model</text><text class="tm" x="520" y="283" text-anchor="middle">prompt or code</text></g>
+  <g class="fl pill k-write" id="ev-p-gate"><rect x="40" y="216.5" width="40" height="15" rx="7.5"/><text x="60" y="227.5" text-anchor="middle">gate</text></g>
+</svg>
+</div>
+<div class="flow-ui" id="ev-ui">
+  <button type="button" class="flow-play" id="ev-play" aria-label="Play the walkthrough"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M7.2 4.6v10.8c0 .6.7 1 1.2.6l8-5.4a.7.7 0 0 0 0-1.2l-8-5.4c-.5-.4-1.2 0-1.2.6z"/><g class="i-pause"><rect x="5.4" y="4.5" width="3.3" height="11" rx="1.1"/><rect x="11.3" y="4.5" width="3.3" height="11" rx="1.1"/></g></svg></button>
+  <button type="button" class="flow-icon" id="ev-prev" aria-label="Previous step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button>
+  <button type="button" class="flow-icon" id="ev-next" aria-label="Next step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+  <div class="flow-track" id="ev-track" role="group" aria-label="Steps"></div>
+  <span class="flow-count" id="ev-count"></span>
+  <button type="button" class="flow-icon" id="ev-reset" aria-label="Back to the start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.76-4.24"/><path d="M5.76 2.4v3.36H9.1"/></svg></button>
+</div>
+<div class="flow-cap"><div class="flow-cap-in" id="ev-cap" aria-live="polite"><div class="flow-tags" id="ev-tags"></div><p id="ev-text"></p></div></div>
+<ul class="legend" aria-label="Legend">
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-n" x1="1" y1="4" x2="27" y2="4"/></svg>eval step</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-a" x1="1" y1="4" x2="27" y2="4"/></svg>feedback to change code</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-w" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>release gate</li>
+</ul>
+</div>
+<figcaption><b>Figure 4.</b> Spec and golden cases drive donna-sut; scorers build a scorecard; the gate can block release. Failures feed changes to model, prompt or code.</figcaption>
+</figure>

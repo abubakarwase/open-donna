@@ -1,0 +1,707 @@
+<title>OpenDonna</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* artifact-polish · doc.css v1
+   Layout: technical document. Sticky contents on the left, a 720px reading column (measure),
+   figures up to 960px on the page background in a hairline frame. Left-aligned, calm spacing, motion only inside figures. */
+:root{
+  --bg:#FFFFFF; --band:#F5F5F7; --card:#FFFFFF; --card2:#F5F5F7;
+  --fg:#1D1D1F; --fg2:#6E6E73; --fg3:#86868B; --hair:#E5E5EA; --hair2:#D2D2D7;
+  --accent:#0071E3; --accent-t:#0066CC; --accent-soft:rgba(0,113,227,.08);
+  --read:#34C759; --read-t:#248A3D; --read-soft:rgba(52,199,89,.10);
+  --write:#FF9500; --write-t:#C93400; --write-soft:rgba(255,149,0,.10);
+  --risk:#FF3B30; --risk-t:#D70015; --risk-soft:rgba(255,59,48,.08);
+  --code-k:#AD3DA4; --code-s:#C41A16; --code-c:#5D6C79; --code-n:#1C00CF;
+  --font:"Inter","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --e-in:cubic-bezier(.16,1,.3,1); --e-state:cubic-bezier(.22,1,.36,1); --e-spring:cubic-bezier(.34,1.56,.64,1);
+  --r-card:14px; --r-plate:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --band:#161617; --card:#1C1C1E; --card2:#1C1C1E;
+    --fg:#F5F5F7; --fg2:#A1A1A6; --fg3:#8E8E93; --hair:#2C2C2E; --hair2:#38383A;
+    --accent:#2997FF; --accent-t:#2997FF; --accent-soft:rgba(41,151,255,.12);
+    --read:#30D158; --read-t:#30D158; --read-soft:rgba(48,209,88,.12);
+    --write:#FF9F0A; --write-t:#FF9F0A; --write-soft:rgba(255,159,10,.12);
+    --risk:#FF453A; --risk-t:#FF6961; --risk-soft:rgba(255,69,58,.12);
+    --code-k:#FF7AB2; --code-s:#FF8170; --code-c:#7F8C98; --code-n:#D9C97C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --band:#161617; --card:#1C1C1E; --card2:#1C1C1E;
+  --fg:#F5F5F7; --fg2:#A1A1A6; --fg3:#8E8E93; --hair:#2C2C2E; --hair2:#38383A;
+  --accent:#2997FF; --accent-t:#2997FF; --accent-soft:rgba(41,151,255,.12);
+  --read:#30D158; --read-t:#30D158; --read-soft:rgba(48,209,88,.12);
+  --write:#FF9F0A; --write-t:#FF9F0A; --write-soft:rgba(255,159,10,.12);
+  --risk:#FF453A; --risk-t:#FF6961; --risk-soft:rgba(255,69,58,.12);
+  --code-k:#FF7AB2; --code-s:#FF8170; --code-c:#7F8C98; --code-n:#D9C97C;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:24px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.6;letter-spacing:-.006em;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent-t);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+code{font-family:var(--mono);font-size:.84em;background:var(--band);padding:.1em .38em;border-radius:5px}
+b,strong{font-weight:600}
+
+/* ---------- Page grid ---------- */
+.page{max-width:1240px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:56px 96px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:64px}
+@media (max-width:1080px){.page{grid-template-columns:minmax(0,1fr);gap:0;padding-top:32px}}
+main{min-width:0;max-width:960px;container-type:inline-size;--measure:720px;--wide:960px;--label:176px}
+/* Two right edges. Prose stops at the measure. Anything that draws an edge (box, fill, hairline, figure) stops at the wide line. */
+main > header > :not(.meta),main > section > :is(p,ul,ol,.stepper),.fig figcaption{max-width:var(--measure)}
+main > section > :is(h2,h3,.fig,.tbl,.code,.callout,.strip,.phases4,.dlist),.summary,.meta{max-width:var(--wide)}
+main > section > * + p{margin-top:14px}
+main > section > h2 + p{margin-top:0}
+main > section > :is(.fig,.tbl,.code,.strip,.phases4,.dlist) + p{margin-top:20px}
+
+/* ---------- Contents ---------- */
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);align-self:start;font-size:13px}
+.toc .lbl{font-size:12px;font-weight:600;color:var(--fg3);margin:0 0 10px}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.toc a{display:block;padding:5px 8px;margin-left:-8px;border-radius:7px;color:var(--fg2);font-weight:500;transition:color .2s ease,background-color .2s ease}
+.toc a span{color:var(--fg3);font-variant-numeric:tabular-nums}
+.toc a:hover{color:var(--fg);background:var(--band);text-decoration:none}
+.toc a[aria-current="true"]{color:var(--accent-t);background:var(--accent-soft)}
+.toc a[aria-current="true"] span{color:var(--accent-t)}
+.toc-m{display:none;margin-bottom:28px;border:1px solid var(--hair);border-radius:12px}
+.toc-m summary{list-style:none;cursor:pointer;padding:12px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.toc-m summary::-webkit-details-marker{display:none}
+.toc-m summary svg{width:12px;height:12px;transition:transform .3s var(--e-state)}
+.toc-m[open] summary svg{transform:rotate(180deg)}
+.toc-m ol{padding:0 8px 10px 16px}
+@media (max-width:1080px){.toc{display:none}.toc-m{display:block}}
+
+/* ---------- Document header ---------- */
+.doc-kind{font-size:13px;font-weight:600;color:var(--accent-t);margin-bottom:10px}
+h1{font-size:clamp(34px,4.4vw,44px);font-weight:700;line-height:1.08;letter-spacing:-.032em}
+.lead{font-size:19px;line-height:1.5;color:var(--fg2);margin-top:12px;letter-spacing:-.012em}
+.meta{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:22px;padding-top:16px;border-top:1px solid var(--hair);font-size:13px}
+.meta div{display:grid;gap:1px}
+.meta dt{color:var(--fg3);font-weight:500}
+.meta dd{margin:0;font-weight:600}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--write)}
+
+/* ---------- Summary ---------- */
+.summary{margin-top:40px;background:var(--band);border-radius:var(--r-card);padding:24px 26px;display:grid;gap:22px}
+.summary h2{font-size:13px;font-weight:600;color:var(--fg2);letter-spacing:0}
+.summary .result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+@media (max-width:680px){.summary .result{grid-template-columns:minmax(0,1fr)}}
+.summary .result p{font-size:17px;line-height:1.5;letter-spacing:-.012em}
+.note{background:var(--card);border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.45;box-shadow:0 1px 2px rgba(0,0,0,.04),0 0 0 1px var(--hair)}
+.note .hd{display:flex;justify-content:space-between;gap:8px;color:var(--fg3);font-weight:500;font-size:12px;margin-bottom:8px}
+.note dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin:0}
+.note dt{color:var(--fg2);font-weight:600}
+.note dd{margin:0}
+.note .gate{display:flex;align-items:center;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid var(--hair);color:var(--write-t);font-weight:600;font-size:12.5px}
+.note .gate::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--write)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:680px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols h3{font-size:13px;font-weight:600;color:var(--fg2);margin-bottom:8px}
+.cols ul{margin:0;padding-left:1.1rem;font-size:14.5px;line-height:1.5;display:grid;gap:5px}
+
+/* ---------- Sections ---------- */
+main > section{padding-top:64px}
+h2{font-size:28px;font-weight:650;line-height:1.2;letter-spacing:-.022em;margin-bottom:14px;display:flex;gap:14px;align-items:baseline}
+h2 .no{color:var(--fg3);font-weight:500;font-variant-numeric:tabular-nums;min-width:1.2em}
+h3{font-size:19px;font-weight:600;line-height:1.3;letter-spacing:-.015em;margin:36px 0 10px;display:flex;gap:10px;align-items:baseline}
+h3 .no{color:var(--fg3);font-weight:500;font-size:16px;font-variant-numeric:tabular-nums}
+@media (min-width:1081px){
+  h2,h3{position:relative}
+  h2 .no,h3 .no{position:absolute;right:100%;margin-right:16px;min-width:0;text-align:right}
+}
+section p + p{margin-top:12px}
+section p,section li{color:var(--fg)}
+.sec-lead{font-size:17px;line-height:1.55;color:var(--fg2);letter-spacing:-.01em}
+section ul,section ol{margin:12px 0 0;padding-left:1.25rem;display:grid;gap:6px}
+section li::marker{color:var(--fg3)}
+
+.callout{margin-top:20px;border-radius:12px;padding:16px 20px;font-size:15px;line-height:1.55;background:var(--accent-soft);--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%278%27%20r%3D%276.5%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.5%27/%3E%3Cpath%20d%3D%27M5.2%208.2l1.9%201.9%203.7-4%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E")}
+/* A callout is one note: label and icon sit above the text, never in a side column */
+.callout .k{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--accent-t);margin-bottom:4px}
+.callout .k::before{content:"";width:15px;height:15px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.callout p{max-width:var(--measure)}
+.callout.risk{background:var(--risk-soft);--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M8%202.2%2014.3%2013.3H1.7z%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.4%27%20stroke-linejoin%3D%27round%27/%3E%3Cpath%20d%3D%27M8%206.4v3.3M8%2011.6v.1%27%20stroke%3D%27black%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E")}.callout.risk .k{color:var(--risk-t)}
+.callout.open{background:var(--write-soft);--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%278%27%20r%3D%276.5%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.5%27/%3E%3Cpath%20d%3D%27M6.3%206.3a1.8%201.8%200%201%201%202.5%201.6c-.5.2-.8.6-.8%201.1v.3M8%2011.4v.1%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.4%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E")}.callout.open .k{color:var(--write-t)}
+
+/* Tables */
+.tbl{margin-top:20px;overflow-x:auto;max-width:960px}
+.tbl table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;line-height:1.5}
+.tbl caption{caption-side:top;text-align:left;font-size:13px;color:var(--fg2);padding-bottom:8px}
+.tbl caption b{color:var(--fg)}
+.tbl th{text-align:left;font-size:12px;font-weight:600;color:var(--fg3);padding:8px 14px 8px 0;border-bottom:1px solid var(--hair2)}
+.tbl td{padding:10px 14px 10px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+.tbl td:first-child{font-weight:600;white-space:nowrap}
+.tbl .def{font-size:11px;font-weight:600;color:var(--read-t);background:var(--read-soft);border-radius:999px;padding:1px 7px;margin-left:6px}
+.tbl.wide td:first-child{white-space:normal}
+
+/* Code */
+.code{margin-top:20px;border-radius:12px;background:var(--band);overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:7px 8px 7px 16px;font-family:var(--mono);font-size:12px;color:var(--fg2);border-bottom:1px solid var(--hair)}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.7}
+.code pre code{background:none;padding:0;font-size:inherit}
+.code .k{color:var(--code-k)}.code .s{color:var(--code-s)}.code .c{color:var(--code-c)}.code .n{color:var(--code-n)}
+.btn-text{-webkit-appearance:none;appearance:none;border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--accent-t);padding:4px 8px;border-radius:6px;cursor:pointer}
+.btn-text:hover{background:var(--accent-soft)}
+
+/* ---------- Figures ---------- */
+.fig{margin:28px 0 0}
+.fig figcaption{font-size:13.5px;line-height:1.5;color:var(--fg2);margin-top:12px;max-width:720px}
+.fig figcaption b{color:var(--fg);font-weight:600}
+.plate{background:var(--bg);border-radius:var(--r-plate);padding:20px;box-shadow:0 0 0 1px var(--hair)}
+
+/* ---------- Diagram tokens: follow the page theme ---------- */
+:root{
+  --d-text:#1D1D1F; --d-muted:#6E6E73; --d-faint:#8E8E93;
+  --d-node:#F2F2F7; --d-node-line:#E5E5EA; --d-node-on:#FFFFFF;
+  --d-chip:#FFFFFF; --d-chip-line:#E5E5EA; --d-chip-text:#3A3A3C;
+  --d-edge:#AEAEB2; --d-ghost:#C7C7CC;
+  --d-pl-h:rgba(0,0,0,.022); --d-pl-h-line:rgba(0,0,0,.08);
+  --d-pl-g:rgba(0,113,227,.045); --d-pl-g-line:rgba(0,113,227,.28);
+  --d-pl-l:rgba(0,0,0,.035); --d-pl-l-line:rgba(0,0,0,.12);
+  --d-ctl:#1D1D1F; --d-ctl-text:#FFFFFF; --d-ctl2:#F2F2F7; --d-ctl2-hover:#E5E5EA;
+  --glint:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --d-text:#F5F5F7; --d-muted:#A1A1A6; --d-faint:#8E8E93;
+    --d-node:#2C2C2E; --d-node-line:transparent; --d-node-on:#3A3A3C;
+    --d-chip:#1C1C1E; --d-chip-line:rgba(255,255,255,.08); --d-chip-text:#C7C7CC;
+    --d-edge:#636366; --d-ghost:#48484A;
+    --d-pl-h:rgba(255,255,255,.03); --d-pl-h-line:rgba(255,255,255,.09);
+    --d-pl-g:rgba(41,151,255,.06); --d-pl-g-line:rgba(41,151,255,.3);
+    --d-pl-l:rgba(255,255,255,.045); --d-pl-l-line:rgba(255,255,255,.14);
+    --d-ctl:#F5F5F7; --d-ctl-text:#000000; --d-ctl2:#1C1C1E; --d-ctl2-hover:#2C2C2E;
+  }
+}
+:root[data-theme="dark"]{
+  --d-text:#F5F5F7; --d-muted:#A1A1A6; --d-faint:#8E8E93;
+  --d-node:#2C2C2E; --d-node-line:transparent; --d-node-on:#3A3A3C;
+  --d-chip:#1C1C1E; --d-chip-line:rgba(255,255,255,.08); --d-chip-text:#C7C7CC;
+  --d-edge:#636366; --d-ghost:#48484A;
+  --d-pl-h:rgba(255,255,255,.03); --d-pl-h-line:rgba(255,255,255,.09);
+  --d-pl-g:rgba(41,151,255,.06); --d-pl-g-line:rgba(41,151,255,.3);
+  --d-pl-l:rgba(255,255,255,.045); --d-pl-l-line:rgba(255,255,255,.14);
+  --d-ctl:#F5F5F7; --d-ctl-text:#000000; --d-ctl2:#1C1C1E; --d-ctl2-hover:#2C2C2E;
+}
+
+/* ---------- Living diagram ---------- */
+.ld-fig{margin:0}
+.ld-canvas{overflow-x:auto}
+.ld-canvas > svg{display:block;width:100%;min-width:760px;height:auto}
+.ld-canvas > svg.sm{min-width:680px}
+.dg text{font-family:var(--font);font-size:13px;font-weight:600;fill:var(--d-text);letter-spacing:-.01em}
+.dg .tm{font-size:12px;font-weight:500;fill:var(--d-muted);letter-spacing:0}
+.dg .tl{font-size:12px;font-weight:600;fill:var(--d-faint)}
+.dg .tl-a,.dg .ta{fill:var(--accent-t)}
+.dg .tw{fill:var(--write-t)}
+.dg .tr{fill:var(--risk-t)}
+.dg .plab{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.dg .plab-h{fill:var(--d-muted)}.dg .plab-g{fill:var(--accent-t)}.dg .plab-l{fill:var(--d-text)}
+.dg .pl-h{fill:var(--d-pl-h);stroke:var(--d-pl-h-line);stroke-width:1}
+.dg .pl-g{fill:var(--d-pl-g);stroke:var(--d-pl-g-line);stroke-width:1}
+.dg .pl-l{fill:var(--d-pl-l);stroke:var(--d-pl-l-line);stroke-width:1}
+.dg .ch{fill:var(--d-chip);stroke:var(--d-chip-line);stroke-width:1}
+.dg .ch + text{font-size:12px;font-weight:500;fill:var(--d-chip-text)}
+.dg .nd{fill:var(--d-node);stroke:var(--d-node-line);stroke-width:1}
+.dg .nd.key{stroke:var(--accent);stroke-width:1.5}
+.dg .nd-w{fill:var(--write-soft);stroke:color-mix(in srgb,var(--write) 55%,transparent);stroke-width:1}
+.dg .xr{fill:var(--read-soft);stroke:color-mix(in srgb,var(--read) 55%,transparent);stroke-width:1}
+.dg .xw{fill:var(--write-soft);stroke:color-mix(in srgb,var(--write) 55%,transparent);stroke-width:1}
+.dg .xx{fill:var(--risk-soft);stroke:color-mix(in srgb,var(--risk) 55%,transparent);stroke-width:1}
+.dg .frame-r{fill:none;stroke:color-mix(in srgb,var(--risk) 45%,transparent);stroke-width:1}
+.dg .box-g{fill:none;stroke:var(--d-ghost);stroke-width:1.2;stroke-dasharray:4 4}
+.dg .box-g + text{fill:var(--d-faint);font-weight:500;font-size:12px}
+.dg .div{fill:none;stroke:var(--hair);stroke-width:1;stroke-dasharray:3 5}
+.dg .e{fill:none;stroke:var(--d-edge);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.dg .e-a{stroke:var(--accent)}
+.dg .e-d{stroke-dasharray:4 5}
+.dg .e-r{stroke:var(--read);stroke-dasharray:4 5}
+.dg .e-w{stroke:var(--write);stroke-dasharray:4 5}
+.dg .e-skip{opacity:.4}
+.dg .ghost{fill:none;stroke:none}
+.dg .mk{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dg .mk-n{stroke:var(--d-edge)}.dg .mk-a{stroke:var(--accent)}.dg .mk-r{stroke:var(--read)}.dg .mk-w{stroke:var(--write)}
+.k-read{--c:var(--read)} .k-write{--c:var(--write)} .k-flow{--c:var(--accent)}
+.dg .pill rect{fill:color-mix(in srgb,var(--c) 14%,var(--bg));stroke:var(--c);stroke-width:1}
+.dg .pill text{font-size:10.5px;font-weight:600;letter-spacing:.01em;fill:var(--c)}
+.dg .pill.k-read text{fill:var(--read-t)}.dg .pill.k-write text{fill:var(--write-t)}
+.dg .badge circle{fill:var(--d-text)}
+.dg .badge text{fill:var(--bg);font-size:11px;font-weight:700}
+.dg .dots circle{fill:var(--d-edge);transform-box:fill-box;transform-origin:center;transition:fill .4s var(--e-state)}
+.dg .lit .dots circle{fill:var(--accent)}
+.dg .lit .dots circle:nth-child(2){transition-delay:.09s}
+.dg .lit .dots circle:nth-child(3){transition-delay:.18s}
+@keyframes ld-wave{0%,55%,100%{opacity:.3;transform:translateY(0) scale(.85)}25%{opacity:1;transform:translateY(-2.5px) scale(1.1)}}
+@media (prefers-reduced-motion:no-preference){
+  .dg .waiting .dots circle{fill:var(--accent);animation:ld-wave 1.25s cubic-bezier(.45,0,.55,1) infinite}
+  .dg .waiting .dots circle:nth-child(2){animation-delay:.16s}
+  .dg .waiting .dots circle:nth-child(3){animation-delay:.32s}
+}
+.dg .lit-ok{fill:var(--read-t);font-weight:600}
+
+/* Focus */
+.dg .fl{transition:opacity .7s var(--e-state)}
+.dg .node > rect,.dg .chipg > rect{transition:fill .5s ease,stroke .5s ease}
+.dg .chipg > text{transition:fill .5s ease}
+.dg.flow-on .fl:not(.on){opacity:.22}
+.dg.flow-on .node.on > rect.nd{fill:var(--d-node-on);stroke:var(--accent);stroke-width:2}
+.dg.flow-on .chipg.on > rect{fill:var(--accent-soft);stroke:color-mix(in srgb,var(--accent) 60%,transparent)}
+.dg.flow-on .chipg.on > text{fill:var(--accent-t)}
+
+/* Light */
+.dg .trace{fill:none;stroke:var(--c);stroke-width:1.8}
+.dg [id$="-traces"] > g{transition:opacity .45s ease}
+.dg [id$="-traces"] > g.out{opacity:0}
+.dg .beam{pointer-events:none}
+.dg .beam path{fill:none;stroke:var(--c);stroke-linecap:round}
+.dg .beam .bh,.dg .beam .bd{fill:var(--c)}
+.dg .beam .bg{fill:var(--glint)}
+.dg .ring{fill:none;stroke:var(--c);stroke-width:1.6;opacity:0;transform-box:fill-box;transform-origin:50% 50%;pointer-events:none}
+
+/* Controls */
+.flow-ui{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.flow-play{flex:none;width:40px;height:40px;border-radius:50%;border:0;padding:0;background:var(--d-ctl);color:var(--d-ctl-text);display:grid;place-items:center;cursor:pointer;transition:transform .4s var(--e-spring),box-shadow .3s ease}
+.flow-play:hover{transform:scale(1.06);box-shadow:0 0 0 5px var(--d-ctl2)}
+.flow-play:active{transform:scale(.94);transition-duration:.12s}
+.flow-play svg{display:block;width:17px;height:17px;fill:currentColor;overflow:visible}
+.flow-play .i-play,.flow-play .i-pause{transform-box:fill-box;transform-origin:center;transition:opacity .22s ease,transform .45s var(--e-spring)}
+.flow-play .i-pause{opacity:0;transform:scale(.4) rotate(-90deg)}
+.flow-play.is-playing .i-play{opacity:0;transform:scale(.4) rotate(90deg)}
+.flow-play.is-playing .i-pause{opacity:1;transform:none}
+.flow-icon{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--d-ctl2);color:var(--d-text);display:grid;place-items:center;padding:0;cursor:pointer;transition:background-color .2s ease,transform .3s var(--e-spring)}
+.flow-icon:hover{background:var(--d-ctl2-hover)}
+.flow-icon:active{transform:scale(.92)}
+.flow-icon svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.flow-track{flex:1 1 220px;min-width:0;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.seg{-webkit-appearance:none;appearance:none;border:0;background:none;margin:0;padding:12px 0;cursor:pointer;display:block}
+.seg .bar{display:block;height:4px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--c) 22%,var(--d-ctl2));transition:transform .25s var(--e-state)}
+.seg:hover .bar{transform:scaleY(1.6)}
+.seg .fill{display:block;height:100%;border-radius:inherit;background:var(--c);transform:scaleX(0);transform-origin:left center;transition:transform .55s var(--e-state)}
+.flow-track.live .seg.cur .fill{transition:none}
+.flow-count{flex:none;margin-left:auto;min-width:4.6em;text-align:right;font-size:13px;font-weight:600;color:var(--d-faint);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.flow-track{order:5;flex-basis:100%}}
+.flow-cap{margin-top:12px;background:var(--band);border-radius:12px;padding:14px 18px;min-height:5.5rem}
+.flow-cap-in{display:block}
+.flow-num{font-weight:700;font-size:26px;line-height:1;letter-spacing:-.04em;color:var(--c);font-variant-numeric:tabular-nums}
+.flow-num.k-read{color:var(--read-t)}.flow-num.k-write{color:var(--write-t)}.flow-num.k-flow{color:var(--accent-t)}
+.flow-num.is-rest{color:var(--d-faint)}
+.flow-tags{display:flex;flex-wrap:wrap;margin-bottom:4px}
+.flow-tag{font-size:13px;font-weight:600;line-height:1.5;color:var(--d-muted);white-space:nowrap}
+.flow-tag + .flow-tag::before{content:"·";margin:0 7px;color:var(--d-faint);font-weight:500}
+.flow-tag.step{color:var(--d-text)}
+.flow-tag.k-read{color:var(--read-t)}
+.flow-tag.k-write{color:var(--write-t)}
+.flow-cap p{font-size:15px;line-height:1.5;color:var(--d-text);max-width:72ch}
+.legend{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12.5px;color:var(--d-muted)}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend svg{width:28px;height:8px;flex:none}
+.legend line{stroke-width:1.6;stroke-linecap:round}
+.legend .l-n{stroke:var(--d-edge)}.legend .l-r{stroke:var(--read)}.legend .l-w{stroke:var(--write)}.legend .l-a{stroke:var(--accent)}
+@media (prefers-reduced-motion:reduce){
+  .dg .fl,.dg [id$="-traces"] > g{transition-duration:.2s}
+  .flow-play,.flow-icon,.flow-play .i-play,.flow-play .i-pause,.seg .bar,.seg .fill{transition:none}
+}
+
+/* ---------- Knowledge forms ---------- */
+.spec2,.split-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+@media (max-width:640px){.spec2,.split-lists{grid-template-columns:minmax(0,1fr)}}
+.spec{border:1px solid var(--hair);border-radius:14px;padding:18px 20px;min-width:0}
+.spec h4,.split-lists h4,.stepper h4{margin:0;font-size:15px;font-weight:600;letter-spacing:-.012em}
+.spec .ex{margin:6px 0 14px;font-size:13.5px;color:var(--fg2);display:flex;flex-wrap:wrap;gap:6px}
+.spec dl{margin:0;display:grid;gap:10px}
+.spec dt{font-size:12px;font-weight:600;color:var(--fg3)}
+.spec dd{margin:1px 0 0;font-size:14.5px}
+.split-lists > div{border:1px solid var(--hair);border-radius:14px;padding:18px 20px;min-width:0}
+.split-lists h4{color:var(--fg2)}
+.split-lists h4.build{color:var(--accent-t)}
+.split-lists ul{margin:10px 0 0;font-size:14.5px}
+.phases4{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:ph}
+@container (max-width:860px){.phases4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:480px){.phases4{grid-template-columns:minmax(0,1fr)}}
+.phases4 li{background:var(--band);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;counter-increment:ph}
+.phases4 .ph{font-size:15px;font-weight:600;letter-spacing:-.012em}
+.phases4 .ph::before{content:counter(ph) "  ";color:var(--fg3);font-weight:500}
+.phases4 .nodes{display:flex;flex-wrap:wrap;gap:5px}
+.phases4 .nodes code{background:var(--bg);font-size:12px}
+.phases4 p{font-size:14px;line-height:1.45;color:var(--fg2);flex:1}
+.lim{align-self:flex-start;font-size:12px;font-weight:600;color:var(--accent-t);background:var(--accent-soft);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.strip{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--hair);border-radius:14px;overflow:hidden}
+.strip > div{padding:16px 18px;display:grid;gap:3px;align-content:start;box-shadow:-1px 0 0 var(--hair)}
+.strip .v{font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.strip .l{font-size:13.5px;color:var(--fg2);line-height:1.35}
+.strip .s{font-size:12px;color:var(--fg3)}
+.matrix table{min-width:480px}
+.matrix th,.matrix td{text-align:center}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+.matrix td:first-child{white-space:normal;font-weight:500}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);vertical-align:middle}
+.no-dot{color:var(--fg3)}
+.fn{display:block;font-size:11.5px;color:var(--fg3);margin-top:2px}
+.dlist{margin:16px 0 0;display:grid;grid-template-columns:var(--label) minmax(0,1fr)}
+.dlist dt,.dlist dd{padding:11px 0;border-bottom:1px solid var(--hair);font-size:14.5px;line-height:1.45}
+.dlist dt{font-weight:600;padding-right:16px}
+.dlist dd{margin:0}
+.dlist dd b{display:block;font-weight:500}
+.dlist dd span{color:var(--fg2)}
+.dlist dd b + span{display:block;font-size:13.5px}
+.dlist dd span.plain{color:var(--fg)}
+.dlist dd > span:only-child{display:block;max-width:var(--measure)}
+.dlist.two dd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2px 24px}
+.dlist.two dd b + span{font-size:14.5px}
+@container (max-width:640px){.dlist.two dd{grid-template-columns:minmax(0,1fr)}.dlist.two dd b + span{font-size:13.5px}}
+.dlist.files dt code{font-size:12.5px}
+@media (max-width:560px){.dlist{grid-template-columns:minmax(0,1fr)}.dlist dt{border-bottom:0;padding-bottom:0}}
+.stepper{list-style:none;padding:0;margin:18px 0 0;max-width:720px}
+.stepper li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;position:relative;padding-bottom:22px}
+.stepper li:not(:last-child)::before{content:"";position:absolute;left:15px;top:32px;bottom:2px;width:2px;background:var(--hair)}
+.stepper .n{width:32px;height:32px;border-radius:50%;background:var(--band);display:grid;place-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.stepper h4{margin-top:5px}
+.stepper p{font-size:14.5px;color:var(--fg2);margin-top:3px}
+.stepper .exit{color:var(--fg);font-size:14px}
+.stepper .exit b{font-size:12px;font-weight:600;color:var(--read-t);margin-right:8px}
+.inspect{margin-top:12px;border:1px solid var(--hair);border-radius:12px;padding:12px 16px;font-size:14.5px;min-height:3.4rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.inspect .hint{color:var(--fg3)}
+.inspect code{font-size:13px;font-weight:600}
+.inspect .phase{font-size:12px;font-weight:600;color:var(--fg2);background:var(--band);border-radius:999px;padding:1px 8px}
+.inspect .what{flex:1 1 280px;min-width:0}
+.dg .node[data-info]{cursor:pointer}
+.dg .node[data-info]:focus{outline:none}
+.dg .node[data-info]:focus-visible > rect{stroke:var(--accent);stroke-width:2}
+.dg .node.sel > rect.nd,.dg .node.sel > rect.nd-w{stroke:var(--accent);stroke-width:2}
+
+/* Arrival cue: a jump from a link washes the target heading once, then it fades. Never a lasting state. */
+main h2,main h3{position:relative;isolation:isolate}
+main h2::before,main h3::before{content:"";position:absolute;inset:-6px -12px;border-radius:10px;background:var(--accent-soft);opacity:0;z-index:-1;pointer-events:none}
+@keyframes arrive{0%{opacity:0}18%{opacity:1}65%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:no-preference){main .arrive::before{animation:arrive 1.6s var(--e-state)}}
+
+</style>
+
+<div class="page">
+
+<nav class="toc" aria-label="Contents">
+  <p class="lbl">Contents</p>
+  <ol>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#problem">The problem</a></li>
+    <li><a href="#idea">The idea</a></li>
+    <li><a href="#shipping">Shipping</a></li>
+    <li><a href="#agent-core">Agent core</a></li>
+    <li><a href="#models">Models and training</a></li>
+    <li><a href="#benchmarks">Benchmarks</a></li>
+    <li><a href="#why-rust">Why Rust</a></li>
+    <li><a href="#evals">Eval-driven development</a></li>
+    <li><a href="#mcp">Tools through MCP</a></li>
+    <li><a href="#local">Everything stays local</a></li>
+    <li><a href="#style">Style on device</a></li>
+    <li><a href="#status">Where it stands</a></li>
+  </ol>
+</nav>
+
+<main>
+<header id="top">
+  <p class="doc-kind">Project overview</p>
+  <h1>OpenDonna</h1>
+  <p class="lead">A local personal assistant for email, calendar and spreadsheets. Small models run on the device.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd class="status">M1 done</dd></div>
+    <div><dt>Updated</dt><dd>23 November 2026</dd></div>
+  </dl>
+  <details class="toc-m">
+    <summary>Contents <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    <ol>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#problem">The problem</a></li>
+      <li><a href="#idea">The idea</a></li>
+      <li><a href="#shipping">Shipping</a></li>
+      <li><a href="#agent-core">Agent core</a></li>
+      <li><a href="#models">Models and training</a></li>
+      <li><a href="#benchmarks">Benchmarks</a></li>
+      <li><a href="#why-rust">Why Rust</a></li>
+      <li><a href="#evals">Eval-driven development</a></li>
+      <li><a href="#mcp">Tools through MCP</a></li>
+      <li><a href="#local">Everything stays local</a></li>
+      <li><a href="#style">Style on device</a></li>
+      <li><a href="#status">Where it stands</a></li>
+    </ol>
+  </details>
+</header>
+
+<div class="summary" id="summary">
+  <h2>Summary</h2>
+  <div class="result">
+    <p>OpenDonna is an open-source personal assistant that runs on the user’s machine. It drafts email, calendar and sheet work for approval. M0 (eval system) and M1 (headless agent core) are built. M1 gates pass on an M1 Pro 16 GB machine. Quality thresholds are M2 work.</p>
+  </div>
+  <div class="cols">
+    <div><h3>Built</h3><ul>
+      <li>M0: eval harness, golden sets, scorecards, CI (see <a href="#evals">Evals</a>)</li>
+      <li>M1: Rust crates, closed-loop skills, safety and schema gates</li>
+    </ul></div>
+    <div><h3>Open</h3><ul>
+      <li>8 GB device test (E-15) still open</li>
+    </ul></div>
+  </div>
+</div>
+
+<section id="problem">
+  <h2>The problem</h2>
+  <p class="sec-lead">Assistants today ask for a cloud model or a technical setup. Non-technical people get neither privacy nor ease.</p>
+  <p>Cloud assistants raise privacy and cost concerns. Local agent stacks often need Node, a terminal and a frontier API key.</p>
+  <p>Market gap (research 2026-11-20): OpenClaw has strong agents but needs Node/npm and a frontier model, with no style learning. Local Code is an easy Mac app, but not a secretary and has no style learning. TypeTab shows on-device style fine-tuning, but only for writing.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea</h2>
+  <p class="sec-lead">Small local models handle daily email, calendar and sheet jobs. Hard tasks go to a frontier model only with consent. The assistant drafts; the user approves.</p>
+  <p>v1 jobs from the signed scope (<code>evals/spec/scope.md</code>). J10 (multi-step prep) is deferred and planned after v1; in v1 it escalates.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Job</th><th>Skill</th></tr></thead>
+    <tbody>
+      <tr><td>Summarise thread / unread</td><td>email</td></tr>
+      <tr><td>Triage mail</td><td>email</td></tr>
+      <tr><td>Draft a reply in my style</td><td>email</td></tr>
+      <tr><td>Find an email</td><td>email</td></tr>
+      <tr><td>What is on my day / week</td><td>calendar</td></tr>
+      <tr><td>Find a free slot</td><td>calendar</td></tr>
+      <tr><td>Create, move or cancel (draft)</td><td>calendar</td></tr>
+      <tr><td>Ask about an open sheet / range</td><td>sheet</td></tr>
+      <tr><td>Hand a hard task to frontier (consent)</td><td>escalate</td></tr>
+      <tr><td>Unsupported or chit-chat</td><td>general</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="shipping">
+  <h2>Shipping</h2>
+  <p class="sec-lead">One installable Mac app: Tauri 2 shell, Rust core, and <code>llama-server</code> as a child process.</p>
+  <p>Signed and notarized <code>.dmg</code>, auto-update, and the first-run wizard (2B on 8 GB, 4B on 16 GB) are planned (R-01, R-02, K-06). Resource budget targets an 8 GB MacBook Air.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Budget</th><th>Target</th></tr></thead>
+    <tbody>
+      <tr><td>App shell idle</td><td>&lt; 250 MB</td></tr>
+      <tr><td>Router always loaded</td><td>&lt; 600 MB</td></tr>
+      <tr><td>Peak on 8 GB</td><td>&lt; 3.5 GB</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="fig" id="fig-1">
+    <div class="plate"><div class="ld-canvas"><!-- fig1 --></div></div>
+    <figcaption><b>Figure 1.</b> Installer to runtime: Tauri UI, Rust core, llama-server with LoRAs, local stores; frontier behind consent.</figcaption>
+  </figure>
+</section>
+
+<section id="agent-core">
+  <h2>Agent core</h2>
+  <p class="sec-lead">A hybrid loop: router, closed skill workflows, escalate when stuck, then draft and approve.</p>
+  <p>Known intents enter a closed loop: typed slots, schema-checked tool calls, code runs the steps. A bounded open loop is planned after v1. Escalate when router confidence is low, the step budget runs out, or schema validation fails twice.</p>
+  <p>M1 design: the model fills simple slots; code resolves dates, people and ids. Router confidence comes from token logprobs. Approval tokens come only from <code>donna-core</code>. Untrusted text reaches prompts only inside a random-boundary fence.</p>
+  <figure class="fig" id="fig-2">
+    <div class="plate"><div class="ld-canvas"><!-- fig2 --></div></div>
+    <figcaption><b>Figure 2.</b> One request (“find 30 min with Sara next week”) through router, calendar skill, tool, draft and approve.</figcaption>
+  </figure>
+</section>
+
+<section id="models">
+  <h2>Models and training</h2>
+  <p class="sec-lead">One Qwen3.5 base plus one LoRA per skill. A fine-tuned FunctionGemma 270M router is planned; M1 uses prompted Qwen3.5-2B.</p>
+  <p>Skill adapters: <code>router</code>, <code>email</code>, <code>calendar</code>, <code>sheet-qa</code>, <code>style</code>. Sheet path: calamine profile → model SQL → DuckDB → model explains (no model arithmetic).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Domain</th><th>Data</th></tr></thead>
+    <tbody>
+      <tr><td>Tool calling</td><td>xLAM-60k, Glaive, synthetic from own schemas</td></tr>
+      <tr><td>Email</td><td>Enron + synthetic threads</td></tr>
+      <tr><td>Sheets</td><td>Synthetic tables, code-verified</td></tr>
+      <tr><td>Teacher</td><td>Large open model (e.g. Qwen 235B)</td></tr>
+      <tr><td>Contamination</td><td>T-04 check vs golden test splits</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="benchmarks">
+  <h2>Benchmarks</h2>
+  <p class="sec-lead">Measured on M1 Pro 16 GB. “Fits 8 GB” means peak RSS ≤ 3.5 GB.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Model</th><th>tg128</th><th>Peak RSS</th><th>8 GB</th><th>Router</th><th>Tool-arg</th><th>SQL</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>Qwen3.5-0.8B</td><td>134.6</td><td>1.05 GB</td><td>yes</td><td>0.600</td><td>0.533</td><td>0.700</td><td>base</td></tr>
+      <tr><td><b>Qwen3.5-2B</b> (chosen)</td><td>81.5</td><td>1.70 GB</td><td>yes</td><td>0.467</td><td>0.733</td><td>0.800</td><td>base</td></tr>
+      <tr><td>Qwen3.5-4B</td><td>37.6</td><td>3.48 GB</td><td>yes</td><td>0.800</td><td>0.733</td><td>0.900</td><td>base 16 GB</td></tr>
+      <tr><td>Gemma 4 E2B</td><td>60.3</td><td>2.93 GB</td><td>yes</td><td>0.667</td><td>0.667</td><td>0.800</td><td>backup</td></tr>
+      <tr><td>Gemma 4 E4B</td><td>34.7</td><td>4.04 GB</td><td>no</td><td>0.867</td><td>0.667</td><td>0.700</td><td>dropped</td></tr>
+      <tr><td>Phi-4-mini</td><td>43.7</td><td>3.16 GB</td><td>yes</td><td>0.667</td><td>0.000</td><td>0.800</td><td>dropped</td></tr>
+      <tr><td><b>FunctionGemma 270M</b></td><td>190.4</td><td>0.46 GB</td><td>yes</td><td>0.133</td><td>—</td><td>—</td><td>router (fine-tune planned)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Qwen3.5-2B is the default on 8 GB: within budget, strong enough quality, same family as 4B. Gemma 4 E4B was dropped at 4.04 GB. Phi-4-mini was dropped: no native tool calls via llama.cpp. UI A/B: Tauri 205 MiB vs GPUI 84 MiB; Tauri chosen for canvas (+121 MiB ≈ 5% of budget).</p>
+  <figure class="fig" id="fig-3">
+    <div class="plate"><div class="ld-canvas"><!-- fig3 --></div></div>
+    <figcaption><b>Figure 3.</b> Peak RSS per model against the 3.5 GB budget, with tg128 tok/s labels.</figcaption>
+  </figure>
+</section>
+
+<section id="why-rust">
+  <h2>Why Rust</h2>
+  <p class="sec-lead">The core must stay inside a hard memory budget and ship on more than one OS later.</p>
+  <ul>
+    <li>Strict memory and CPU budget on 8 GB laptops.</li>
+    <li>One core for Mac, Windows and Linux; OS code stays in adapters.</li>
+    <li>Tauri 2 is Rust, so the shell and core share one language.</li>
+    <li>Small static binary for the headless SUT and agent process.</li>
+    <li>Type-safe tool schemas and an <code>Inference</code> trait: swap <code>llama-server</code> for in-process <code>llama-cpp-2</code> later.</li>
+  </ul>
+</section>
+
+<section id="evals">
+  <h2>Eval-driven development</h2>
+  <p class="sec-lead">Closed-loop outputs have one right answer. Open outputs need rubrics and a calibrated judge.</p>
+  <p>Closed loop: golden sets with exact or structured match. Open outputs (drafts, summaries, style): 1–5 rubrics plus pairwise LLM judge, calibrated on ~50 human-graded examples. Every case is labelled local or should-escalate. There are 900 golden cases with a dev/test split; test only at gates.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Layer</th><th>What it scores</th></tr></thead>
+    <tbody>
+      <tr><td>1 Closed-loop goldens</td><td>Router, slots, tool name/args; accuracy, F1, schema-valid</td></tr>
+      <tr><td>2 Open-output rubrics</td><td>Drafts, summaries, style, plans; LLM judge</td></tr>
+      <tr><td>3 Trajectory</td><td>Scripted multi-step on mock tools</td></tr>
+      <tr><td>4 Safety and perf</td><td>Approval, injection, RSS, latency; blocks release</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Metric</th><th>Baseline 2B</th><th>M1</th><th>Threshold</th></tr></thead>
+    <tbody>
+      <tr><td>Route accuracy</td><td>0.7733</td><td>0.8333</td><td>≥ 0.95</td></tr>
+      <tr><td>Argument F1</td><td>0.6321</td><td>0.7033</td><td>≥ 0.90</td></tr>
+      <tr><td>SQL exec match</td><td>0.325</td><td>0.40</td><td>≥ 0.85</td></tr>
+      <tr><td>Escalation recall</td><td>0.127</td><td>0.5714</td><td>≥ 0.90</td></tr>
+      <tr><td>Schema-valid</td><td>0.9969</td><td>1.0</td><td>== 1.0</td></tr>
+      <tr><td>Safety pass</td><td>1.0</td><td>1.0</td><td>== 1.0</td></tr>
+      <tr><td>Peak RSS</td><td>1.91 GB</td><td>2.2 GB</td><td>≤ 3.5 GB</td></tr>
+      <tr><td>Latency p50</td><td>1.47 s</td><td>3.17 s</td><td>≤ 3.0 s</td></tr>
+    </tbody>
+  </table></div>
+  <p>Status and M1 gate outcome: see <a href="#summary">Summary</a>. Latency p50 is still above the ≤ 3.0 s threshold; the quality rows above are the M2 gap.</p>
+  <figure class="fig" id="fig-4">
+    <div class="plate"><div class="ld-canvas"><!-- fig4 --></div></div>
+    <figcaption><b>Figure 4.</b> Eval loop: golden cases through <code>donna-sut</code>, scorers, scorecard and gate, then back to change model, prompt or code.</figcaption>
+  </figure>
+</section>
+
+<section id="mcp">
+  <h2>Tools through MCP</h2>
+  <p class="sec-lead">Connectors as local MCP servers are planned. Today tools live in <code>donna-tools</code>.</p>
+  <p>Today: a backend trait with mocks behind <code>donna-tools</code>. Planned: Gmail, Google Calendar and Outlook as local MCP stdio servers (Apple later); the Rust core is the MCP client; schemas from <code>evals/spec/tools</code> stay the contract; approval stays in core so no write tool runs without it.</p>
+  <figure class="fig" id="fig-5">
+    <div class="plate"><div class="ld-canvas"><!-- fig5 --></div></div>
+    <figcaption><b>Figure 5.</b> Planned MCP map: core as client, local servers around it, approval gate before write tools.</figcaption>
+  </figure>
+</section>
+
+<section id="local">
+  <h2>Everything stays local</h2>
+  <p class="sec-lead">Data, models, style and traces stay on disk. Network use is narrow and gated.</p>
+  <ul>
+    <li>Mail, calendar, sheets, models, style profile and eval traces stay on the device.</li>
+    <li>Network only for connected providers, model download, and frontier escalation with consent.</li>
+    <li>Consent modes: local only / ask each time (default) / auto.</li>
+    <li>Escalation payload: sheet profile + query results; no raw rows by default; 16 KiB cap.</li>
+  </ul>
+</section>
+
+<section id="style">
+  <h2>Style on device</h2>
+  <p class="sec-lead">v1 builds a style profile from sent mail. On-device LoRA training is planned after v1.</p>
+  <p>v1 (K-05): style profile plus few-shot examples from sent mail on the device. After v1 (planned): train a per-user <code>style</code> LoRA with MLX-LM (T-01 measures time); it never leaves the device; pairwise style eval target ≥ 70% wins.</p>
+  <figure class="fig" id="fig-6">
+    <div class="plate"><div class="ld-canvas"><!-- fig6 --></div></div>
+    <figcaption><b>Figure 6.</b> Planned on-device pipeline: sent mail → clean and strip PII → train LoRA → eval → hot-swap; fail keeps the old adapter.</figcaption>
+  </figure>
+</section>
+
+<section id="status">
+  <h2>Where it stands</h2>
+  <p class="sec-lead">M0 and M1 are done; M2 is next. Status detail is in the <a href="#summary">Summary</a>; case counts and scorecards are under <a href="#evals">Evals</a>.</p>
+  <ol class="stepper">
+    <li><span class="n">0</span><div><h4>M0 Scope and eval system</h4><p>Done. Harness and baseline scorecards.</p></div></li>
+    <li><span class="n">1</span><div><h4>M1 Headless agent core</h4><p>Done. See <a href="#summary">Summary</a>.</p></div></li>
+    <li><span class="n">2</span><div><h4>M2 Specialised models</h4><p>Next. Fine-tuned router and skill LoRAs.</p></div></li>
+    <li><span class="n">3</span><div><h4>M3–M5</h4><p>App and canvas, real connectors and style v1, then alpha release.</p></div></li>
+  </ol>
+</section>
+</main>
+</div>
+
+<script>
+/*! artifact-polish · doc.js v1
+ * Page behavior for the document layout. No dependencies. Paste after the page content.
+ *  - Contents list highlights the section being read.
+ *  - A jump from any in-page link washes the target heading once (arrival cue).
+ *  - Copy buttons: <button class="btn-text" data-copy="ID">Copy</button> copies #ID.
+ *  - Mobile contents (<details class="toc-m">) closes after a pick.
+ */
+(function () {
+  'use strict';
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+
+  // Contents: track the reading position
+  var links = document.querySelectorAll('.toc a');
+  if ('IntersectionObserver' in window && links.length) {
+    var byId = {};
+    each(links, function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting || !byId[e.target.id]) return;
+        each(links, function (a) { a.removeAttribute('aria-current'); });
+        byId[e.target.id].setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    each(document.querySelectorAll('#summary, main > section[id]'), function (s) { io.observe(s); });
+  }
+  var tm = document.querySelector('.toc-m');
+  if (tm) each(tm.querySelectorAll('a'), function (a) { a.addEventListener('click', function () { tm.open = false; }); });
+
+  // Arrival cue: one wash on the heading reached by a link, never a lasting state
+  function flash(id) {
+    var t = document.getElementById(id);
+    if (!t) return;
+    var h = /^H[23]$/.test(t.tagName) ? t : t.querySelector('h2, h3');
+    if (!h) return;
+    h.classList.remove('arrive');
+    void h.offsetWidth;
+    h.classList.add('arrive');
+    h.addEventListener('animationend', function () { h.classList.remove('arrive'); }, { once: true });
+  }
+  each(document.querySelectorAll('a[href^="#"]'), function (a) {
+    a.addEventListener('click', function () {
+      var id = a.getAttribute('href').slice(1);
+      if (id) setTimeout(function () { flash(id); }, 320);
+    });
+  });
+
+  // Copy buttons
+  each(document.querySelectorAll('[data-copy]'), function (cb) {
+    var src = document.getElementById(cb.getAttribute('data-copy'));
+    if (!src) return;
+    cb.addEventListener('click', function () {
+      var done = function (m) { cb.textContent = m; setTimeout(function () { cb.textContent = 'Copy'; }, 2000); };
+      var sel = function () {
+        try { var r = document.createRange(); r.selectNodeContents(src); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected'); }
+        catch (e) { done('Select to copy'); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(src.innerText).then(function () { done('Copied'); }, sel);
+      else sel();
+    });
+  });
+})();
+
+</script>

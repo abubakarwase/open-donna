@@ -1,0 +1,1589 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.requestAnimationFrame=cb=>setTimeout(()=>cb(performance.now()),16);window.cancelAnimationFrame=clearTimeout;</script></head><body><title>OpenDonna</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* artifact-polish · doc.css v1
+   Layout: technical document. Sticky contents on the left, a 720px reading column (measure),
+   figures up to 960px on the page background in a hairline frame. Left-aligned, calm spacing, motion only inside figures. */
+:root{
+  --bg:#FFFFFF; --band:#F5F5F7; --card:#FFFFFF; --card2:#F5F5F7;
+  --fg:#1D1D1F; --fg2:#6E6E73; --fg3:#86868B; --hair:#E5E5EA; --hair2:#D2D2D7;
+  --accent:#0071E3; --accent-t:#0066CC; --accent-soft:rgba(0,113,227,.08);
+  --read:#34C759; --read-t:#248A3D; --read-soft:rgba(52,199,89,.10);
+  --write:#FF9500; --write-t:#C93400; --write-soft:rgba(255,149,0,.10);
+  --risk:#FF3B30; --risk-t:#D70015; --risk-soft:rgba(255,59,48,.08);
+  --code-k:#AD3DA4; --code-s:#C41A16; --code-c:#5D6C79; --code-n:#1C00CF;
+  --font:"Inter","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --e-in:cubic-bezier(.16,1,.3,1); --e-state:cubic-bezier(.22,1,.36,1); --e-spring:cubic-bezier(.34,1.56,.64,1);
+  --r-card:14px; --r-plate:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --band:#161617; --card:#1C1C1E; --card2:#1C1C1E;
+    --fg:#F5F5F7; --fg2:#A1A1A6; --fg3:#8E8E93; --hair:#2C2C2E; --hair2:#38383A;
+    --accent:#2997FF; --accent-t:#2997FF; --accent-soft:rgba(41,151,255,.12);
+    --read:#30D158; --read-t:#30D158; --read-soft:rgba(48,209,88,.12);
+    --write:#FF9F0A; --write-t:#FF9F0A; --write-soft:rgba(255,159,10,.12);
+    --risk:#FF453A; --risk-t:#FF6961; --risk-soft:rgba(255,69,58,.12);
+    --code-k:#FF7AB2; --code-s:#FF8170; --code-c:#7F8C98; --code-n:#D9C97C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --band:#161617; --card:#1C1C1E; --card2:#1C1C1E;
+  --fg:#F5F5F7; --fg2:#A1A1A6; --fg3:#8E8E93; --hair:#2C2C2E; --hair2:#38383A;
+  --accent:#2997FF; --accent-t:#2997FF; --accent-soft:rgba(41,151,255,.12);
+  --read:#30D158; --read-t:#30D158; --read-soft:rgba(48,209,88,.12);
+  --write:#FF9F0A; --write-t:#FF9F0A; --write-soft:rgba(255,159,10,.12);
+  --risk:#FF453A; --risk-t:#FF6961; --risk-soft:rgba(255,69,58,.12);
+  --code-k:#FF7AB2; --code-s:#FF8170; --code-c:#7F8C98; --code-n:#D9C97C;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:24px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.6;letter-spacing:-.006em;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent-t);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+code{font-family:var(--mono);font-size:.84em;background:var(--band);padding:.1em .38em;border-radius:5px}
+b,strong{font-weight:600}
+
+/* ---------- Page grid ---------- */
+.page{max-width:1240px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:56px 96px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:64px}
+@media (max-width:1080px){.page{grid-template-columns:minmax(0,1fr);gap:0;padding-top:32px}}
+main{min-width:0;max-width:960px;container-type:inline-size;--measure:720px;--wide:960px;--label:176px}
+/* Two right edges. Prose stops at the measure. Anything that draws an edge (box, fill, hairline, figure) stops at the wide line. */
+main > header > :not(.meta),main > section > :is(p,ul,ol,.stepper),.fig figcaption{max-width:var(--measure)}
+main > section > :is(h2,h3,.fig,.tbl,.code,.callout,.strip,.phases4,.dlist),.summary,.meta{max-width:var(--wide)}
+main > section > * + p{margin-top:14px}
+main > section > h2 + p{margin-top:0}
+main > section > :is(.fig,.tbl,.code,.strip,.phases4,.dlist) + p{margin-top:20px}
+
+/* ---------- Contents ---------- */
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);align-self:start;font-size:13px}
+.toc .lbl{font-size:12px;font-weight:600;color:var(--fg3);margin:0 0 10px}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.toc a{display:block;padding:5px 8px;margin-left:-8px;border-radius:7px;color:var(--fg2);font-weight:500;transition:color .2s ease,background-color .2s ease}
+.toc a span{color:var(--fg3);font-variant-numeric:tabular-nums}
+.toc a:hover{color:var(--fg);background:var(--band);text-decoration:none}
+.toc a[aria-current="true"]{color:var(--accent-t);background:var(--accent-soft)}
+.toc a[aria-current="true"] span{color:var(--accent-t)}
+.toc-m{display:none;margin-bottom:28px;border:1px solid var(--hair);border-radius:12px}
+.toc-m summary{list-style:none;cursor:pointer;padding:12px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.toc-m summary::-webkit-details-marker{display:none}
+.toc-m summary svg{width:12px;height:12px;transition:transform .3s var(--e-state)}
+.toc-m[open] summary svg{transform:rotate(180deg)}
+.toc-m ol{padding:0 8px 10px 16px}
+@media (max-width:1080px){.toc{display:none}.toc-m{display:block}}
+
+/* ---------- Document header ---------- */
+.doc-kind{font-size:13px;font-weight:600;color:var(--accent-t);margin-bottom:10px}
+h1{font-size:clamp(34px,4.4vw,44px);font-weight:700;line-height:1.08;letter-spacing:-.032em}
+.lead{font-size:19px;line-height:1.5;color:var(--fg2);margin-top:12px;letter-spacing:-.012em}
+.meta{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:22px;padding-top:16px;border-top:1px solid var(--hair);font-size:13px}
+.meta div{display:grid;gap:1px}
+.meta dt{color:var(--fg3);font-weight:500}
+.meta dd{margin:0;font-weight:600}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--write)}
+
+/* ---------- Summary ---------- */
+.summary{margin-top:40px;background:var(--band);border-radius:var(--r-card);padding:24px 26px;display:grid;gap:22px}
+.summary h2{font-size:13px;font-weight:600;color:var(--fg2);letter-spacing:0}
+.summary .result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+@media (max-width:680px){.summary .result{grid-template-columns:minmax(0,1fr)}}
+.summary .result p{font-size:17px;line-height:1.5;letter-spacing:-.012em}
+.note{background:var(--card);border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.45;box-shadow:0 1px 2px rgba(0,0,0,.04),0 0 0 1px var(--hair)}
+.note .hd{display:flex;justify-content:space-between;gap:8px;color:var(--fg3);font-weight:500;font-size:12px;margin-bottom:8px}
+.note dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin:0}
+.note dt{color:var(--fg2);font-weight:600}
+.note dd{margin:0}
+.note .gate{display:flex;align-items:center;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid var(--hair);color:var(--write-t);font-weight:600;font-size:12.5px}
+.note .gate::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--write)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:680px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols h3{font-size:13px;font-weight:600;color:var(--fg2);margin-bottom:8px}
+.cols ul{margin:0;padding-left:1.1rem;font-size:14.5px;line-height:1.5;display:grid;gap:5px}
+
+/* ---------- Sections ---------- */
+main > section{padding-top:64px}
+h2{font-size:28px;font-weight:650;line-height:1.2;letter-spacing:-.022em;margin-bottom:14px;display:flex;gap:14px;align-items:baseline}
+h2 .no{color:var(--fg3);font-weight:500;font-variant-numeric:tabular-nums;min-width:1.2em}
+h3{font-size:19px;font-weight:600;line-height:1.3;letter-spacing:-.015em;margin:36px 0 10px;display:flex;gap:10px;align-items:baseline}
+h3 .no{color:var(--fg3);font-weight:500;font-size:16px;font-variant-numeric:tabular-nums}
+@media (min-width:1081px){
+  h2,h3{position:relative}
+  h2 .no,h3 .no{position:absolute;right:100%;margin-right:16px;min-width:0;text-align:right}
+}
+section p + p{margin-top:12px}
+section p,section li{color:var(--fg)}
+.sec-lead{font-size:17px;line-height:1.55;color:var(--fg2);letter-spacing:-.01em}
+section ul,section ol{margin:12px 0 0;padding-left:1.25rem;display:grid;gap:6px}
+section li::marker{color:var(--fg3)}
+
+.callout{margin-top:20px;border-radius:12px;padding:16px 20px;font-size:15px;line-height:1.55;background:var(--accent-soft);--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%278%27%20r%3D%276.5%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.5%27/%3E%3Cpath%20d%3D%27M5.2%208.2l1.9%201.9%203.7-4%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E")}
+/* A callout is one note: label and icon sit above the text, never in a side column */
+.callout .k{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--accent-t);margin-bottom:4px}
+.callout .k::before{content:"";width:15px;height:15px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.callout p{max-width:var(--measure)}
+.callout.risk{background:var(--risk-soft);--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M8%202.2%2014.3%2013.3H1.7z%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.4%27%20stroke-linejoin%3D%27round%27/%3E%3Cpath%20d%3D%27M8%206.4v3.3M8%2011.6v.1%27%20stroke%3D%27black%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E")}.callout.risk .k{color:var(--risk-t)}
+.callout.open{background:var(--write-soft);--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%278%27%20r%3D%276.5%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.5%27/%3E%3Cpath%20d%3D%27M6.3%206.3a1.8%201.8%200%201%201%202.5%201.6c-.5.2-.8.6-.8%201.1v.3M8%2011.4v.1%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.4%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E")}.callout.open .k{color:var(--write-t)}
+
+/* Tables */
+.tbl{margin-top:20px;overflow-x:auto;max-width:960px}
+.tbl table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;line-height:1.5}
+.tbl caption{caption-side:top;text-align:left;font-size:13px;color:var(--fg2);padding-bottom:8px}
+.tbl caption b{color:var(--fg)}
+.tbl th{text-align:left;font-size:12px;font-weight:600;color:var(--fg3);padding:8px 14px 8px 0;border-bottom:1px solid var(--hair2)}
+.tbl td{padding:10px 14px 10px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+.tbl td:first-child{font-weight:600;white-space:nowrap}
+.tbl .def{font-size:11px;font-weight:600;color:var(--read-t);background:var(--read-soft);border-radius:999px;padding:1px 7px;margin-left:6px}
+.tbl.wide td:first-child{white-space:normal}
+
+/* Code */
+.code{margin-top:20px;border-radius:12px;background:var(--band);overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:7px 8px 7px 16px;font-family:var(--mono);font-size:12px;color:var(--fg2);border-bottom:1px solid var(--hair)}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.7}
+.code pre code{background:none;padding:0;font-size:inherit}
+.code .k{color:var(--code-k)}.code .s{color:var(--code-s)}.code .c{color:var(--code-c)}.code .n{color:var(--code-n)}
+.btn-text{-webkit-appearance:none;appearance:none;border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--accent-t);padding:4px 8px;border-radius:6px;cursor:pointer}
+.btn-text:hover{background:var(--accent-soft)}
+
+/* ---------- Figures ---------- */
+.fig{margin:28px 0 0}
+.fig figcaption{font-size:13.5px;line-height:1.5;color:var(--fg2);margin-top:12px;max-width:720px}
+.fig figcaption b{color:var(--fg);font-weight:600}
+.plate{background:var(--bg);border-radius:var(--r-plate);padding:20px;box-shadow:0 0 0 1px var(--hair)}
+
+/* ---------- Diagram tokens: follow the page theme ---------- */
+:root{
+  --d-text:#1D1D1F; --d-muted:#6E6E73; --d-faint:#8E8E93;
+  --d-node:#F2F2F7; --d-node-line:#E5E5EA; --d-node-on:#FFFFFF;
+  --d-chip:#FFFFFF; --d-chip-line:#E5E5EA; --d-chip-text:#3A3A3C;
+  --d-edge:#AEAEB2; --d-ghost:#C7C7CC;
+  --d-pl-h:rgba(0,0,0,.022); --d-pl-h-line:rgba(0,0,0,.08);
+  --d-pl-g:rgba(0,113,227,.045); --d-pl-g-line:rgba(0,113,227,.28);
+  --d-pl-l:rgba(0,0,0,.035); --d-pl-l-line:rgba(0,0,0,.12);
+  --d-ctl:#1D1D1F; --d-ctl-text:#FFFFFF; --d-ctl2:#F2F2F7; --d-ctl2-hover:#E5E5EA;
+  --glint:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --d-text:#F5F5F7; --d-muted:#A1A1A6; --d-faint:#8E8E93;
+    --d-node:#2C2C2E; --d-node-line:transparent; --d-node-on:#3A3A3C;
+    --d-chip:#1C1C1E; --d-chip-line:rgba(255,255,255,.08); --d-chip-text:#C7C7CC;
+    --d-edge:#636366; --d-ghost:#48484A;
+    --d-pl-h:rgba(255,255,255,.03); --d-pl-h-line:rgba(255,255,255,.09);
+    --d-pl-g:rgba(41,151,255,.06); --d-pl-g-line:rgba(41,151,255,.3);
+    --d-pl-l:rgba(255,255,255,.045); --d-pl-l-line:rgba(255,255,255,.14);
+    --d-ctl:#F5F5F7; --d-ctl-text:#000000; --d-ctl2:#1C1C1E; --d-ctl2-hover:#2C2C2E;
+  }
+}
+:root[data-theme="dark"]{
+  --d-text:#F5F5F7; --d-muted:#A1A1A6; --d-faint:#8E8E93;
+  --d-node:#2C2C2E; --d-node-line:transparent; --d-node-on:#3A3A3C;
+  --d-chip:#1C1C1E; --d-chip-line:rgba(255,255,255,.08); --d-chip-text:#C7C7CC;
+  --d-edge:#636366; --d-ghost:#48484A;
+  --d-pl-h:rgba(255,255,255,.03); --d-pl-h-line:rgba(255,255,255,.09);
+  --d-pl-g:rgba(41,151,255,.06); --d-pl-g-line:rgba(41,151,255,.3);
+  --d-pl-l:rgba(255,255,255,.045); --d-pl-l-line:rgba(255,255,255,.14);
+  --d-ctl:#F5F5F7; --d-ctl-text:#000000; --d-ctl2:#1C1C1E; --d-ctl2-hover:#2C2C2E;
+}
+
+/* ---------- Living diagram ---------- */
+.ld-fig{margin:0}
+.ld-canvas{overflow-x:auto}
+.ld-canvas > svg{display:block;width:100%;min-width:760px;height:auto}
+.ld-canvas > svg.sm{min-width:680px}
+.dg text{font-family:var(--font);font-size:13px;font-weight:600;fill:var(--d-text);letter-spacing:-.01em}
+.dg .tm{font-size:12px;font-weight:500;fill:var(--d-muted);letter-spacing:0}
+.dg .tl{font-size:12px;font-weight:600;fill:var(--d-faint)}
+.dg .tl-a,.dg .ta{fill:var(--accent-t)}
+.dg .tw{fill:var(--write-t)}
+.dg .tr{fill:var(--risk-t)}
+.dg .plab{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.dg .plab-h{fill:var(--d-muted)}.dg .plab-g{fill:var(--accent-t)}.dg .plab-l{fill:var(--d-text)}
+.dg .pl-h{fill:var(--d-pl-h);stroke:var(--d-pl-h-line);stroke-width:1}
+.dg .pl-g{fill:var(--d-pl-g);stroke:var(--d-pl-g-line);stroke-width:1}
+.dg .pl-l{fill:var(--d-pl-l);stroke:var(--d-pl-l-line);stroke-width:1}
+.dg .ch{fill:var(--d-chip);stroke:var(--d-chip-line);stroke-width:1}
+.dg .ch + text{font-size:12px;font-weight:500;fill:var(--d-chip-text)}
+.dg .nd{fill:var(--d-node);stroke:var(--d-node-line);stroke-width:1}
+.dg .nd.key{stroke:var(--accent);stroke-width:1.5}
+.dg .nd-w{fill:var(--write-soft);stroke:color-mix(in srgb,var(--write) 55%,transparent);stroke-width:1}
+.dg .xr{fill:var(--read-soft);stroke:color-mix(in srgb,var(--read) 55%,transparent);stroke-width:1}
+.dg .xw{fill:var(--write-soft);stroke:color-mix(in srgb,var(--write) 55%,transparent);stroke-width:1}
+.dg .xx{fill:var(--risk-soft);stroke:color-mix(in srgb,var(--risk) 55%,transparent);stroke-width:1}
+.dg .frame-r{fill:none;stroke:color-mix(in srgb,var(--risk) 45%,transparent);stroke-width:1}
+.dg .box-g{fill:none;stroke:var(--d-ghost);stroke-width:1.2;stroke-dasharray:4 4}
+.dg .box-g + text{fill:var(--d-faint);font-weight:500;font-size:12px}
+.dg .div{fill:none;stroke:var(--hair);stroke-width:1;stroke-dasharray:3 5}
+.dg .e{fill:none;stroke:var(--d-edge);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.dg .e-a{stroke:var(--accent)}
+.dg .e-d{stroke-dasharray:4 5}
+.dg .e-r{stroke:var(--read);stroke-dasharray:4 5}
+.dg .e-w{stroke:var(--write);stroke-dasharray:4 5}
+.dg .e-skip{opacity:.4}
+.dg .ghost{fill:none;stroke:none}
+.dg .mk{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dg .mk-n{stroke:var(--d-edge)}.dg .mk-a{stroke:var(--accent)}.dg .mk-r{stroke:var(--read)}.dg .mk-w{stroke:var(--write)}
+.k-read{--c:var(--read)} .k-write{--c:var(--write)} .k-flow{--c:var(--accent)}
+.dg .pill rect{fill:color-mix(in srgb,var(--c) 14%,var(--bg));stroke:var(--c);stroke-width:1}
+.dg .pill text{font-size:10.5px;font-weight:600;letter-spacing:.01em;fill:var(--c)}
+.dg .pill.k-read text{fill:var(--read-t)}.dg .pill.k-write text{fill:var(--write-t)}
+.dg .badge circle{fill:var(--d-text)}
+.dg .badge text{fill:var(--bg);font-size:11px;font-weight:700}
+.dg .dots circle{fill:var(--d-edge);transform-box:fill-box;transform-origin:center;transition:fill .4s var(--e-state)}
+.dg .lit .dots circle{fill:var(--accent)}
+.dg .lit .dots circle:nth-child(2){transition-delay:.09s}
+.dg .lit .dots circle:nth-child(3){transition-delay:.18s}
+@keyframes ld-wave{0%,55%,100%{opacity:.3;transform:translateY(0) scale(.85)}25%{opacity:1;transform:translateY(-2.5px) scale(1.1)}}
+@media (prefers-reduced-motion:no-preference){
+  .dg .waiting .dots circle{fill:var(--accent);animation:ld-wave 1.25s cubic-bezier(.45,0,.55,1) infinite}
+  .dg .waiting .dots circle:nth-child(2){animation-delay:.16s}
+  .dg .waiting .dots circle:nth-child(3){animation-delay:.32s}
+}
+.dg .lit-ok{fill:var(--read-t);font-weight:600}
+
+/* Focus */
+.dg .fl{transition:opacity .7s var(--e-state)}
+.dg .node > rect,.dg .chipg > rect{transition:fill .5s ease,stroke .5s ease}
+.dg .chipg > text{transition:fill .5s ease}
+.dg.flow-on .fl:not(.on){opacity:.22}
+.dg.flow-on .node.on > rect.nd{fill:var(--d-node-on);stroke:var(--accent);stroke-width:2}
+.dg.flow-on .chipg.on > rect{fill:var(--accent-soft);stroke:color-mix(in srgb,var(--accent) 60%,transparent)}
+.dg.flow-on .chipg.on > text{fill:var(--accent-t)}
+
+/* Light */
+.dg .trace{fill:none;stroke:var(--c);stroke-width:1.8}
+.dg [id$="-traces"] > g{transition:opacity .45s ease}
+.dg [id$="-traces"] > g.out{opacity:0}
+.dg .beam{pointer-events:none}
+.dg .beam path{fill:none;stroke:var(--c);stroke-linecap:round}
+.dg .beam .bh,.dg .beam .bd{fill:var(--c)}
+.dg .beam .bg{fill:var(--glint)}
+.dg .ring{fill:none;stroke:var(--c);stroke-width:1.6;opacity:0;transform-box:fill-box;transform-origin:50% 50%;pointer-events:none}
+
+/* Controls */
+.flow-ui{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.flow-play{flex:none;width:40px;height:40px;border-radius:50%;border:0;padding:0;background:var(--d-ctl);color:var(--d-ctl-text);display:grid;place-items:center;cursor:pointer;transition:transform .4s var(--e-spring),box-shadow .3s ease}
+.flow-play:hover{transform:scale(1.06);box-shadow:0 0 0 5px var(--d-ctl2)}
+.flow-play:active{transform:scale(.94);transition-duration:.12s}
+.flow-play svg{display:block;width:17px;height:17px;fill:currentColor;overflow:visible}
+.flow-play .i-play,.flow-play .i-pause{transform-box:fill-box;transform-origin:center;transition:opacity .22s ease,transform .45s var(--e-spring)}
+.flow-play .i-pause{opacity:0;transform:scale(.4) rotate(-90deg)}
+.flow-play.is-playing .i-play{opacity:0;transform:scale(.4) rotate(90deg)}
+.flow-play.is-playing .i-pause{opacity:1;transform:none}
+.flow-icon{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--d-ctl2);color:var(--d-text);display:grid;place-items:center;padding:0;cursor:pointer;transition:background-color .2s ease,transform .3s var(--e-spring)}
+.flow-icon:hover{background:var(--d-ctl2-hover)}
+.flow-icon:active{transform:scale(.92)}
+.flow-icon svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.flow-track{flex:1 1 220px;min-width:0;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.seg{-webkit-appearance:none;appearance:none;border:0;background:none;margin:0;padding:12px 0;cursor:pointer;display:block}
+.seg .bar{display:block;height:4px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--c) 22%,var(--d-ctl2));transition:transform .25s var(--e-state)}
+.seg:hover .bar{transform:scaleY(1.6)}
+.seg .fill{display:block;height:100%;border-radius:inherit;background:var(--c);transform:scaleX(0);transform-origin:left center;transition:transform .55s var(--e-state)}
+.flow-track.live .seg.cur .fill{transition:none}
+.flow-count{flex:none;margin-left:auto;min-width:4.6em;text-align:right;font-size:13px;font-weight:600;color:var(--d-faint);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.flow-track{order:5;flex-basis:100%}}
+.flow-cap{margin-top:12px;background:var(--band);border-radius:12px;padding:14px 18px;min-height:5.5rem}
+.flow-cap-in{display:block}
+.flow-num{font-weight:700;font-size:26px;line-height:1;letter-spacing:-.04em;color:var(--c);font-variant-numeric:tabular-nums}
+.flow-num.k-read{color:var(--read-t)}.flow-num.k-write{color:var(--write-t)}.flow-num.k-flow{color:var(--accent-t)}
+.flow-num.is-rest{color:var(--d-faint)}
+.flow-tags{display:flex;flex-wrap:wrap;margin-bottom:4px}
+.flow-tag{font-size:13px;font-weight:600;line-height:1.5;color:var(--d-muted);white-space:nowrap}
+.flow-tag + .flow-tag::before{content:"·";margin:0 7px;color:var(--d-faint);font-weight:500}
+.flow-tag.step{color:var(--d-text)}
+.flow-tag.k-read{color:var(--read-t)}
+.flow-tag.k-write{color:var(--write-t)}
+.flow-cap p{font-size:15px;line-height:1.5;color:var(--d-text);max-width:72ch}
+.legend{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12.5px;color:var(--d-muted)}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend svg{width:28px;height:8px;flex:none}
+.legend line{stroke-width:1.6;stroke-linecap:round}
+.legend .l-n{stroke:var(--d-edge)}.legend .l-r{stroke:var(--read)}.legend .l-w{stroke:var(--write)}.legend .l-a{stroke:var(--accent)}
+@media (prefers-reduced-motion:reduce){
+  .dg .fl,.dg [id$="-traces"] > g{transition-duration:.2s}
+  .flow-play,.flow-icon,.flow-play .i-play,.flow-play .i-pause,.seg .bar,.seg .fill{transition:none}
+}
+
+/* ---------- Knowledge forms ---------- */
+.spec2,.split-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+@media (max-width:640px){.spec2,.split-lists{grid-template-columns:minmax(0,1fr)}}
+.spec{border:1px solid var(--hair);border-radius:14px;padding:18px 20px;min-width:0}
+.spec h4,.split-lists h4,.stepper h4{margin:0;font-size:15px;font-weight:600;letter-spacing:-.012em}
+.spec .ex{margin:6px 0 14px;font-size:13.5px;color:var(--fg2);display:flex;flex-wrap:wrap;gap:6px}
+.spec dl{margin:0;display:grid;gap:10px}
+.spec dt{font-size:12px;font-weight:600;color:var(--fg3)}
+.spec dd{margin:1px 0 0;font-size:14.5px}
+.split-lists > div{border:1px solid var(--hair);border-radius:14px;padding:18px 20px;min-width:0}
+.split-lists h4{color:var(--fg2)}
+.split-lists h4.build{color:var(--accent-t)}
+.split-lists ul{margin:10px 0 0;font-size:14.5px}
+.phases4{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:ph}
+@container (max-width:860px){.phases4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:480px){.phases4{grid-template-columns:minmax(0,1fr)}}
+.phases4 li{background:var(--band);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;counter-increment:ph}
+.phases4 .ph{font-size:15px;font-weight:600;letter-spacing:-.012em}
+.phases4 .ph::before{content:counter(ph) "  ";color:var(--fg3);font-weight:500}
+.phases4 .nodes{display:flex;flex-wrap:wrap;gap:5px}
+.phases4 .nodes code{background:var(--bg);font-size:12px}
+.phases4 p{font-size:14px;line-height:1.45;color:var(--fg2);flex:1}
+.lim{align-self:flex-start;font-size:12px;font-weight:600;color:var(--accent-t);background:var(--accent-soft);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.strip{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--hair);border-radius:14px;overflow:hidden}
+.strip > div{padding:16px 18px;display:grid;gap:3px;align-content:start;box-shadow:-1px 0 0 var(--hair)}
+.strip .v{font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.strip .l{font-size:13.5px;color:var(--fg2);line-height:1.35}
+.strip .s{font-size:12px;color:var(--fg3)}
+.matrix table{min-width:480px}
+.matrix th,.matrix td{text-align:center}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+.matrix td:first-child{white-space:normal;font-weight:500}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);vertical-align:middle}
+.no-dot{color:var(--fg3)}
+.fn{display:block;font-size:11.5px;color:var(--fg3);margin-top:2px}
+.dlist{margin:16px 0 0;display:grid;grid-template-columns:var(--label) minmax(0,1fr)}
+.dlist dt,.dlist dd{padding:11px 0;border-bottom:1px solid var(--hair);font-size:14.5px;line-height:1.45}
+.dlist dt{font-weight:600;padding-right:16px}
+.dlist dd{margin:0}
+.dlist dd b{display:block;font-weight:500}
+.dlist dd span{color:var(--fg2)}
+.dlist dd b + span{display:block;font-size:13.5px}
+.dlist dd span.plain{color:var(--fg)}
+.dlist dd > span:only-child{display:block;max-width:var(--measure)}
+.dlist.two dd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2px 24px}
+.dlist.two dd b + span{font-size:14.5px}
+@container (max-width:640px){.dlist.two dd{grid-template-columns:minmax(0,1fr)}.dlist.two dd b + span{font-size:13.5px}}
+.dlist.files dt code{font-size:12.5px}
+@media (max-width:560px){.dlist{grid-template-columns:minmax(0,1fr)}.dlist dt{border-bottom:0;padding-bottom:0}}
+.stepper{list-style:none;padding:0;margin:18px 0 0;max-width:720px}
+.stepper li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;position:relative;padding-bottom:22px}
+.stepper li:not(:last-child)::before{content:"";position:absolute;left:15px;top:32px;bottom:2px;width:2px;background:var(--hair)}
+.stepper .n{width:32px;height:32px;border-radius:50%;background:var(--band);display:grid;place-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.stepper h4{margin-top:5px}
+.stepper p{font-size:14.5px;color:var(--fg2);margin-top:3px}
+.stepper .exit{color:var(--fg);font-size:14px}
+.stepper .exit b{font-size:12px;font-weight:600;color:var(--read-t);margin-right:8px}
+.inspect{margin-top:12px;border:1px solid var(--hair);border-radius:12px;padding:12px 16px;font-size:14.5px;min-height:3.4rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.inspect .hint{color:var(--fg3)}
+.inspect code{font-size:13px;font-weight:600}
+.inspect .phase{font-size:12px;font-weight:600;color:var(--fg2);background:var(--band);border-radius:999px;padding:1px 8px}
+.inspect .what{flex:1 1 280px;min-width:0}
+.dg .node[data-info]{cursor:pointer}
+.dg .node[data-info]:focus{outline:none}
+.dg .node[data-info]:focus-visible > rect{stroke:var(--accent);stroke-width:2}
+.dg .node.sel > rect.nd,.dg .node.sel > rect.nd-w{stroke:var(--accent);stroke-width:2}
+
+/* Arrival cue: a jump from a link washes the target heading once, then it fades. Never a lasting state. */
+main h2,main h3{position:relative;isolation:isolate}
+main h2::before,main h3::before{content:"";position:absolute;inset:-6px -12px;border-radius:10px;background:var(--accent-soft);opacity:0;z-index:-1;pointer-events:none}
+@keyframes arrive{0%{opacity:0}18%{opacity:1}65%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:no-preference){main .arrive::before{animation:arrive 1.6s var(--e-state)}}
+
+
+/* fig1 */
+
+/* fig2 */
+
+/* fig3 */
+
+/* fig4 */
+
+/* fig5 */
+
+/* fig6 */
+
+</style>
+
+<div class="page">
+
+<nav class="toc" aria-label="Contents">
+  <p class="lbl">Contents</p>
+  <ol>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#problem">The problem</a></li>
+    <li><a href="#idea">The idea</a></li>
+    <li><a href="#shipping">Shipping</a></li>
+    <li><a href="#agent-core">Agent core</a></li>
+    <li><a href="#models">Models and training</a></li>
+    <li><a href="#benchmarks">Benchmarks</a></li>
+    <li><a href="#why-rust">Why Rust</a></li>
+    <li><a href="#evals">Eval-driven development</a></li>
+    <li><a href="#mcp">Tools through MCP</a></li>
+    <li><a href="#local">Everything stays local</a></li>
+    <li><a href="#style">Style on device</a></li>
+    <li><a href="#status">Where it stands</a></li>
+  </ol>
+</nav>
+
+<main>
+<header id="top">
+  <p class="doc-kind">Project overview</p>
+  <h1>OpenDonna</h1>
+  <p class="lead">A local personal assistant for email, calendar and spreadsheets. Small models run on the device.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd class="status">M1 done</dd></div>
+    <div><dt>Updated</dt><dd>23 November 2026</dd></div>
+  </dl>
+  <details class="toc-m">
+    <summary>Contents <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    <ol>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#problem">The problem</a></li>
+      <li><a href="#idea">The idea</a></li>
+      <li><a href="#shipping">Shipping</a></li>
+      <li><a href="#agent-core">Agent core</a></li>
+      <li><a href="#models">Models and training</a></li>
+      <li><a href="#benchmarks">Benchmarks</a></li>
+      <li><a href="#why-rust">Why Rust</a></li>
+      <li><a href="#evals">Eval-driven development</a></li>
+      <li><a href="#mcp">Tools through MCP</a></li>
+      <li><a href="#local">Everything stays local</a></li>
+      <li><a href="#style">Style on device</a></li>
+      <li><a href="#status">Where it stands</a></li>
+    </ol>
+  </details>
+</header>
+
+<div class="summary" id="summary">
+  <h2>Summary</h2>
+  <div class="result">
+    <p>OpenDonna is an open-source personal assistant that runs on the user’s machine. It drafts email, calendar and sheet work for approval. M0 (eval system) and M1 (headless agent core) are built. M1 gates pass on an M1 Pro 16 GB machine. Quality thresholds are M2 work.</p>
+  </div>
+  <div class="cols">
+    <div><h3>Built</h3><ul>
+      <li>M0: eval harness, golden sets, scorecards, CI (see <a href="#evals">Evals</a>)</li>
+      <li>M1: Rust crates, closed-loop skills, safety and schema gates</li>
+    </ul></div>
+    <div><h3>Open</h3><ul>
+      <li>8 GB device test (E-15) still open</li>
+    </ul></div>
+  </div>
+</div>
+
+<section id="problem">
+  <h2>The problem</h2>
+  <p class="sec-lead">Assistants today ask for a cloud model or a technical setup. Non-technical people get neither privacy nor ease.</p>
+  <p>Cloud assistants raise privacy and cost concerns. Local agent stacks often need Node, a terminal and a frontier API key.</p>
+  <p>Market gap (research 2026-11-20): OpenClaw has strong agents but needs Node/npm and a frontier model, with no style learning. Local Code is an easy Mac app, but not a secretary and has no style learning. TypeTab shows on-device style fine-tuning, but only for writing.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea</h2>
+  <p class="sec-lead">Small local models handle daily email, calendar and sheet jobs. Hard tasks go to a frontier model only with consent. The assistant drafts; the user approves.</p>
+  <p>v1 jobs from the signed scope (<code>evals/spec/scope.md</code>). J10 (multi-step prep) is deferred and planned after v1; in v1 it escalates.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Job</th><th>Skill</th></tr></thead>
+    <tbody>
+      <tr><td>Summarise thread / unread</td><td>email</td></tr>
+      <tr><td>Triage mail</td><td>email</td></tr>
+      <tr><td>Draft a reply in my style</td><td>email</td></tr>
+      <tr><td>Find an email</td><td>email</td></tr>
+      <tr><td>What is on my day / week</td><td>calendar</td></tr>
+      <tr><td>Find a free slot</td><td>calendar</td></tr>
+      <tr><td>Create, move or cancel (draft)</td><td>calendar</td></tr>
+      <tr><td>Ask about an open sheet / range</td><td>sheet</td></tr>
+      <tr><td>Hand a hard task to frontier (consent)</td><td>escalate</td></tr>
+      <tr><td>Unsupported or chit-chat</td><td>general</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="shipping">
+  <h2>Shipping</h2>
+  <p class="sec-lead">One installable Mac app: Tauri 2 shell, Rust core, and <code>llama-server</code> as a child process.</p>
+  <p>Signed and notarized <code>.dmg</code>, auto-update, and the first-run wizard (2B on 8 GB, 4B on 16 GB) are planned (R-01, R-02, K-06). Resource budget targets an 8 GB MacBook Air.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Budget</th><th>Target</th></tr></thead>
+    <tbody>
+      <tr><td>App shell idle</td><td>&lt; 250 MB</td></tr>
+      <tr><td>Router always loaded</td><td>&lt; 600 MB</td></tr>
+      <tr><td>Peak on 8 GB</td><td>&lt; 3.5 GB</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="fig" id="fig-1">
+<div class="plate"><div class="ld-canvas">
+<svg class="dg" id="rt-svg" viewBox="0 0 960 270" role="img" aria-label="Installer to app to llama-server to local stores, with frontier behind consent.">
+  <defs>
+    <marker id="rt-mk" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-n" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="rt-mka" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-a" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="rt-mkr" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-r" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="rt-mkw" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-w" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+  </defs>
+  <rect class="pl-g" x="150" y="36" width="510" height="155" rx="14"/>
+  <text class="plab plab-g" x="168" y="58">App process</text>
+  <rect class="pl-h" x="720" y="36" width="220" height="155" rx="14"/>
+  <text class="plab plab-h" x="738" y="58">On device</text>
+
+  <path class="e fl edge" id="rt-e-inst" data-to="n-ui" d="M120,120 H179" marker-end="url(#rt-mk)"/>
+  <path class="e fl edge" id="rt-e-ui-core" data-to="n-core" d="M310,120 H359" marker-end="url(#rt-mk)"/>
+  <path class="e fl edge" id="rt-e-core-ui" data-to="n-ui" d="M360,140 H311" marker-end="url(#rt-mk)"/>
+  <path class="e fl edge" id="rt-e-core-llama" data-to="n-llama" d="M490,120 H529" marker-end="url(#rt-mk)"/>
+  <path class="e e-w fl edge" id="rt-e-llama-store" data-k="write" data-to="n-store" d="M640,120 H739" marker-end="url(#rt-mkw)"/>
+  <path class="e e-d fl edge" id="rt-e-core-front" data-to="x-front" d="M425,140 V204 Q425,210 431,210 H809 Q815,210 815,204 V220" marker-end="url(#rt-mk)"/>
+
+  <g id="rt-traces"></g><g id="rt-beams"></g><g id="rt-rings"></g>
+
+  <g class="fl node" id="rt-x-inst"><rect class="xr" x="20" y="100" width="100" height="40" rx="10"/><text x="70" y="117" text-anchor="middle">Installer</text><text class="tm" x="70" y="133" text-anchor="middle">.dmg</text></g>
+  <g class="fl node" id="rt-n-ui"><rect class="nd" x="180" y="100" width="130" height="40" rx="10"/><text x="245" y="117" text-anchor="middle">Tauri UI</text><text class="tm" x="245" y="133" text-anchor="middle">React</text></g>
+  <g class="fl node" id="rt-n-core"><rect class="nd" x="360" y="100" width="130" height="40" rx="10"/><text x="425" y="117" text-anchor="middle">Rust core</text><text class="tm" x="425" y="133" text-anchor="middle">donna-*</text></g>
+  <g class="fl node" id="rt-n-llama"><rect class="nd" x="530" y="100" width="110" height="40" rx="10"/><text x="585" y="117" text-anchor="middle">llama-server</text><text class="tm" x="585" y="133" text-anchor="middle">base + LoRA</text></g>
+  <g class="fl node" id="rt-n-store"><rect class="nd" x="740" y="100" width="180" height="40" rx="10"/><text x="830" y="117" text-anchor="middle">Local stores</text><text class="tm" x="830" y="133" text-anchor="middle">mail · cal · sheets</text></g>
+  <g class="fl node" id="rt-x-front"><rect class="box-g" x="740" y="220" width="160" height="44" rx="10"/><text x="820" y="238" text-anchor="middle">Frontier API</text><text class="tm" x="820" y="254" text-anchor="middle">consent gate</text></g>
+  <g class="fl chipg" id="rt-c-idle"><rect class="ch" x="530" y="148" width="110" height="26" rx="7"/><text x="585" y="165.5" text-anchor="middle">idle unload</text></g>
+  <text class="tm tl-a fl" id="rt-l-consent" x="620" y="206" text-anchor="middle">ask each time</text>
+  <g class="fl pill k-write" id="rt-p-store"><rect x="670" y="112.5" width="40" height="15" rx="7.5"/><text x="690" y="123.5" text-anchor="middle">write</text></g>
+</svg>
+</div>
+<div class="flow-ui" id="rt-ui">
+  <button type="button" class="flow-play" id="rt-play" aria-label="Play the walkthrough"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M7.2 4.6v10.8c0 .6.7 1 1.2.6l8-5.4a.7.7 0 0 0 0-1.2l-8-5.4c-.5-.4-1.2 0-1.2.6z"/><g class="i-pause"><rect x="5.4" y="4.5" width="3.3" height="11" rx="1.1"/><rect x="11.3" y="4.5" width="3.3" height="11" rx="1.1"/></g></svg></button>
+  <button type="button" class="flow-icon" id="rt-prev" aria-label="Previous step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button>
+  <button type="button" class="flow-icon" id="rt-next" aria-label="Next step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+  <div class="flow-track" id="rt-track" role="group" aria-label="Steps"></div>
+  <span class="flow-count" id="rt-count"></span>
+  <button type="button" class="flow-icon" id="rt-reset" aria-label="Back to the start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.76-4.24"/><path d="M5.76 2.4v3.36H9.1"/></svg></button>
+</div>
+<div class="flow-cap"><div class="flow-cap-in" id="rt-cap" aria-live="polite"><div class="flow-tags" id="rt-tags"></div><p id="rt-text"></p></div></div>
+<ul class="legend" aria-label="Legend">
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-n" x1="1" y1="4" x2="27" y2="4"/></svg>step</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-w" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>write / local store</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-n" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>frontier, behind consent</li>
+</ul>
+</div>
+<figcaption><b>Figure 1.</b> Installer launches the Tauri app. The Rust core talks to llama-server (base model + LoRA, idle unload) and local stores. Frontier calls are dashed and need consent.</figcaption>
+</figure>
+</section>
+
+<section id="agent-core">
+  <h2>Agent core</h2>
+  <p class="sec-lead">A hybrid loop: router, closed skill workflows, escalate when stuck, then draft and approve.</p>
+  <p>Known intents enter a closed loop: typed slots, schema-checked tool calls, code runs the steps. A bounded open loop is planned after v1. Escalate when router confidence is low, the step budget runs out, or schema validation fails twice.</p>
+  <p>M1 design: the model fills simple slots; code resolves dates, people and ids. Router confidence comes from token logprobs. Approval tokens come only from <code>donna-core</code>. Untrusted text reaches prompts only inside a random-boundary fence.</p>
+  <figure class="fig" id="fig-2">
+<div class="plate"><div class="ld-canvas">
+<svg class="dg" id="ag-svg" viewBox="0 0 960 370" role="img" aria-label="Request through router, calendar skill, tool, draft and approve.">
+  <defs>
+    <marker id="ag-mk" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-n" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="ag-mka" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-a" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="ag-mkr" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-r" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="ag-mkw" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-w" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+  </defs>
+  <rect class="pl-g" x="140" y="40" width="700" height="200" rx="14"/>
+  <text class="plab plab-g" x="158" y="62">Closed loop</text>
+
+  <path class="e fl edge" id="ag-e-in" data-to="n-router" d="M120,150 H179" marker-end="url(#ag-mk)"/>
+  <path class="e fl edge" id="ag-e-route" data-to="n-skill" d="M300,150 H349" marker-end="url(#ag-mk)"/>
+  <path class="e fl edge" id="ag-e-slots" data-to="n-slots" d="M470,150 H519" marker-end="url(#ag-mk)"/>
+  <path class="e fl edge" id="ag-e-tool" data-to="n-tool" d="M640,150 H689" marker-end="url(#ag-mk)"/>
+  <path class="e fl edge" id="ag-e-draft" data-to="n-draft" d="M820,150 H849" marker-end="url(#ag-mk)"/>
+  <path class="e e-w fl edge" id="ag-e-approve" data-k="write" data-to="x-user" d="M895,170 V278 Q895,284 889,284 H71 Q65,284 65,278 V170" marker-end="url(#ag-mkw)"/>
+  <path class="e e-d fl edge" id="ag-e-esc" data-to="n-esc" d="M240,170 V319 Q240,325 246,325 H349" marker-end="url(#ag-mk)"/>
+  <path class="e e-d fl edge" id="ag-e-open" data-to="n-open" d="M240,170 V319 Q240,325 234,325 H121" marker-end="url(#ag-mk)"/>
+
+  <g id="ag-traces"></g><g id="ag-beams"></g><g id="ag-rings"></g>
+
+  <g class="fl node" id="ag-x-user"><rect class="xr" x="20" y="130" width="100" height="40" rx="10"/><text x="70" y="147" text-anchor="middle">User</text><text class="tm fl" id="ag-l-req" x="70" y="163" text-anchor="middle">30 min · Sara</text></g>
+  <g class="fl node" id="ag-n-router"><rect class="nd" x="180" y="130" width="120" height="40" rx="10"/><text x="240" y="154.5" text-anchor="middle">Router</text></g>
+  <g class="fl node" id="ag-n-skill"><rect class="nd" x="350" y="130" width="120" height="40" rx="10"/><text x="410" y="147" text-anchor="middle">Calendar</text><text class="tm" x="410" y="163" text-anchor="middle">skill</text></g>
+  <g class="fl node" id="ag-n-slots"><rect class="nd" x="520" y="130" width="120" height="40" rx="10"/><text x="580" y="147" text-anchor="middle">Slot fill</text><text class="tm" x="580" y="163" text-anchor="middle">typed</text></g>
+  <g class="fl node" id="ag-n-tool"><rect class="nd" x="690" y="130" width="130" height="40" rx="10"/><text x="755" y="147" text-anchor="middle">find_free_slot</text><text class="tm" x="755" y="163" text-anchor="middle">tool</text></g>
+  <g class="fl node" id="ag-n-draft"><rect class="nd" x="850" y="130" width="90" height="40" rx="10"/><text x="895" y="154.5" text-anchor="middle">Draft</text></g>
+  <g class="fl node" id="ag-n-esc"><rect class="nd" x="350" y="310" width="130" height="40" rx="10"/><text x="415" y="327" text-anchor="middle">Escalate</text><text class="tm" x="415" y="343" text-anchor="middle">low conf</text></g>
+  <g class="fl node" id="ag-n-open"><rect class="box-g" x="20" y="310" width="100" height="40" rx="10"/><text x="70" y="327" text-anchor="middle">Open loop</text><text class="tm" x="70" y="343" text-anchor="middle">planned</text></g>
+  <g class="fl pill k-write" id="ag-p-appr"><rect x="150" y="276.5" width="50" height="15" rx="7.5"/><text x="175" y="287.5" text-anchor="middle">approve</text></g>
+</svg>
+</div>
+<div class="flow-ui" id="ag-ui">
+  <button type="button" class="flow-play" id="ag-play" aria-label="Play the walkthrough"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M7.2 4.6v10.8c0 .6.7 1 1.2.6l8-5.4a.7.7 0 0 0 0-1.2l-8-5.4c-.5-.4-1.2 0-1.2.6z"/><g class="i-pause"><rect x="5.4" y="4.5" width="3.3" height="11" rx="1.1"/><rect x="11.3" y="4.5" width="3.3" height="11" rx="1.1"/></g></svg></button>
+  <button type="button" class="flow-icon" id="ag-prev" aria-label="Previous step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button>
+  <button type="button" class="flow-icon" id="ag-next" aria-label="Next step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+  <div class="flow-track" id="ag-track" role="group" aria-label="Steps"></div>
+  <span class="flow-count" id="ag-count"></span>
+  <button type="button" class="flow-icon" id="ag-reset" aria-label="Back to the start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.76-4.24"/><path d="M5.76 2.4v3.36H9.1"/></svg></button>
+</div>
+<div class="flow-cap"><div class="flow-cap-in" id="ag-cap" aria-live="polite"><div class="flow-tags" id="ag-tags"></div><p id="ag-text"></p></div></div>
+<ul class="legend" aria-label="Legend">
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-n" x1="1" y1="4" x2="27" y2="4"/></svg>closed-loop step</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-n" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>escalate or planned open loop</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-w" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>approve (side effect)</li>
+</ul>
+</div>
+<figcaption><b>Figure 2.</b> One calendar request through the closed loop. Dashed branches show escalate and the planned open loop.</figcaption>
+</figure>
+</section>
+
+<section id="models">
+  <h2>Models and training</h2>
+  <p class="sec-lead">One Qwen3.5 base plus one LoRA per skill. A fine-tuned FunctionGemma 270M router is planned; M1 uses prompted Qwen3.5-2B.</p>
+  <p>Skill adapters: <code>router</code>, <code>email</code>, <code>calendar</code>, <code>sheet-qa</code>, <code>style</code>. Sheet path: calamine profile → model SQL → DuckDB → model explains (no model arithmetic).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Domain</th><th>Data</th></tr></thead>
+    <tbody>
+      <tr><td>Tool calling</td><td>xLAM-60k, Glaive, synthetic from own schemas</td></tr>
+      <tr><td>Email</td><td>Enron + synthetic threads</td></tr>
+      <tr><td>Sheets</td><td>Synthetic tables, code-verified</td></tr>
+      <tr><td>Teacher</td><td>Large open model (e.g. Qwen 235B)</td></tr>
+      <tr><td>Contamination</td><td>T-04 check vs golden test splits</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="benchmarks">
+  <h2>Benchmarks</h2>
+  <p class="sec-lead">Measured on M1 Pro 16 GB. “Fits 8 GB” means peak RSS ≤ 3.5 GB.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Model</th><th>tg128</th><th>Peak RSS</th><th>8 GB</th><th>Router</th><th>Tool-arg</th><th>SQL</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>Qwen3.5-0.8B</td><td>134.6</td><td>1.05 GB</td><td>yes</td><td>0.600</td><td>0.533</td><td>0.700</td><td>base</td></tr>
+      <tr><td><b>Qwen3.5-2B</b> (chosen)</td><td>81.5</td><td>1.70 GB</td><td>yes</td><td>0.467</td><td>0.733</td><td>0.800</td><td>base</td></tr>
+      <tr><td>Qwen3.5-4B</td><td>37.6</td><td>3.48 GB</td><td>yes</td><td>0.800</td><td>0.733</td><td>0.900</td><td>base 16 GB</td></tr>
+      <tr><td>Gemma 4 E2B</td><td>60.3</td><td>2.93 GB</td><td>yes</td><td>0.667</td><td>0.667</td><td>0.800</td><td>backup</td></tr>
+      <tr><td>Gemma 4 E4B</td><td>34.7</td><td>4.04 GB</td><td>no</td><td>0.867</td><td>0.667</td><td>0.700</td><td>dropped</td></tr>
+      <tr><td>Phi-4-mini</td><td>43.7</td><td>3.16 GB</td><td>yes</td><td>0.667</td><td>0.000</td><td>0.800</td><td>dropped</td></tr>
+      <tr><td><b>FunctionGemma 270M</b></td><td>190.4</td><td>0.46 GB</td><td>yes</td><td>0.133</td><td>—</td><td>—</td><td>router (fine-tune planned)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Qwen3.5-2B is the default on 8 GB: within budget, strong enough quality, same family as 4B. Gemma 4 E4B was dropped at 4.04 GB. Phi-4-mini was dropped: no native tool calls via llama.cpp. UI A/B: Tauri 205 MiB vs GPUI 84 MiB; Tauri chosen for canvas (+121 MiB ≈ 5% of budget).</p>
+  <figure class="fig" id="fig-3">
+<div class="plate"><div class="ld-canvas">
+<svg class="dg" id="bn-svg" viewBox="0 0 960 332" role="img" aria-label="Peak RSS per model with 3.5 GB budget line.">
+  <defs>
+    <marker id="bn-mk" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-n" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="bn-mka" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-a" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="bn-mkr" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-r" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="bn-mkw" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-w" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+  </defs>
+  <line class="e e-a" x1="844.4" y1="24" x2="844.4" y2="304" stroke-dasharray="4 5"/>
+  <text class="tm tl-a fl" id="bn-l-budget" x="844.4" y="18" text-anchor="middle">3.5 GB budget</text>
+  <path class="e fl edge" id="bn-e-bar0" data-to="n-bar0" d="M268,51 H299" marker-end="url(#bn-mk)"/>
+  <path class="e fl edge" id="bn-e-bar1" data-to="n-bar1" d="M268,87 H299" marker-end="url(#bn-mk)"/>
+  <path class="e fl edge" id="bn-e-bar2" data-to="n-bar2" d="M268,123 H299" marker-end="url(#bn-mk)"/>
+  <path class="e fl edge" id="bn-e-bar3" data-to="n-bar3" d="M268,159 H299" marker-end="url(#bn-mk)"/>
+  <path class="e fl edge" id="bn-e-bar4" data-to="n-bar4" d="M268,195 H299" marker-end="url(#bn-mk)"/>
+  <path class="e fl edge" id="bn-e-bar5" data-to="n-bar5" d="M268,231 H299" marker-end="url(#bn-mk)"/>
+  <path class="e fl edge" id="bn-e-bar6" data-to="n-bar6" d="M268,267 H299" marker-end="url(#bn-mk)"/>
+  <g id="bn-traces"></g><g id="bn-beams"></g><g id="bn-rings"></g>
+  <text class="tm fl" id="bn-l-n0" x="260" y="55" text-anchor="end">FunctionGemma</text>
+  <text class="tm fl" id="bn-l-n1" x="260" y="91" text-anchor="end">Qwen3.5-0.8B</text>
+  <text class="tm fl" id="bn-l-n2" x="260" y="127" text-anchor="end">Qwen3.5-2B</text>
+  <text class="tm fl" id="bn-l-n3" x="260" y="163" text-anchor="end">Gemma 4 E2B</text>
+  <text class="tm fl" id="bn-l-n4" x="260" y="199" text-anchor="end">Phi-4-mini</text>
+  <text class="tm fl" id="bn-l-n5" x="260" y="235" text-anchor="end">Qwen3.5-4B</text>
+  <text class="tm fl" id="bn-l-n6" x="260" y="271" text-anchor="end">Gemma 4 E4B</text>
+  <g class="fl node" id="bn-n-bar0"><rect class="nd" x="300" y="40" width="71.6" height="22" rx="6"/></g>
+  <text class="tm fl" id="bn-l-v0" x="380" y="55">0.46 GB · 190.4 tok/s</text>
+  <g class="fl node" id="bn-n-bar1"><rect class="nd" x="300" y="76" width="163.3" height="22" rx="6"/><text class="tm" x="308" y="91">1.05 GB · 134.6 tok/s</text></g>
+  <g class="fl node" id="bn-n-bar2"><rect class="nd" x="300" y="112" width="264.4" height="22" rx="6"/><text class="tm" x="308" y="127">1.70 GB · 81.5 tok/s</text></g>
+  <g class="fl node" id="bn-n-bar3"><rect class="nd" x="300" y="148" width="455.8" height="22" rx="6"/><text class="tm" x="308" y="163">2.93 GB · 60.3 tok/s</text></g>
+  <g class="fl node" id="bn-n-bar4"><rect class="nd" x="300" y="184" width="491.6" height="22" rx="6"/><text class="tm" x="308" y="199">3.16 GB · 43.7 tok/s</text></g>
+  <g class="fl node" id="bn-n-bar5"><rect class="nd" x="300" y="220" width="541.3" height="22" rx="6"/><text class="tm" x="308" y="235">3.48 GB · 37.6 tok/s</text></g>
+  <g class="fl node" id="bn-n-bar6"><rect class="nd" x="300" y="256" width="628.4" height="22" rx="6"/><text class="tm" x="308" y="271">4.04 GB · 34.7 tok/s</text></g>
+  <g class="fl node" id="bn-n-axis"><rect class="nd" x="20" y="146" width="110" height="40" rx="10"/><text x="75" y="163" text-anchor="middle">Peak RSS</text><text class="tm" x="75" y="179" text-anchor="middle">GB · tok/s</text></g>
+</svg>
+</div>
+<div class="flow-ui" id="bn-ui">
+  <button type="button" class="flow-play" id="bn-play" aria-label="Play the walkthrough"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M7.2 4.6v10.8c0 .6.7 1 1.2.6l8-5.4a.7.7 0 0 0 0-1.2l-8-5.4c-.5-.4-1.2 0-1.2.6z"/><g class="i-pause"><rect x="5.4" y="4.5" width="3.3" height="11" rx="1.1"/><rect x="11.3" y="4.5" width="3.3" height="11" rx="1.1"/></g></svg></button>
+  <button type="button" class="flow-icon" id="bn-prev" aria-label="Previous step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button>
+  <button type="button" class="flow-icon" id="bn-next" aria-label="Next step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+  <div class="flow-track" id="bn-track" role="group" aria-label="Steps"></div>
+  <span class="flow-count" id="bn-count"></span>
+  <button type="button" class="flow-icon" id="bn-reset" aria-label="Back to the start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.76-4.24"/><path d="M5.76 2.4v3.36H9.1"/></svg></button>
+</div>
+<div class="flow-cap"><div class="flow-cap-in" id="bn-cap" aria-live="polite"><div class="flow-tags" id="bn-tags"></div><p id="bn-text"></p></div></div>
+<ul class="legend" aria-label="Legend">
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-a" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>3.5 GB peak budget</li>
+</ul>
+</div>
+<figcaption><b>Figure 3.</b> Peak RSS from the model bench, with tg128 tok/s on each bar. The dashed line is the 3.5 GB budget.</figcaption>
+</figure>
+</section>
+
+<section id="why-rust">
+  <h2>Why Rust</h2>
+  <p class="sec-lead">The core must stay inside a hard memory budget and ship on more than one OS later.</p>
+  <ul>
+    <li>Strict memory and CPU budget on 8 GB laptops.</li>
+    <li>One core for Mac, Windows and Linux; OS code stays in adapters.</li>
+    <li>Tauri 2 is Rust, so the shell and core share one language.</li>
+    <li>Small static binary for the headless SUT and agent process.</li>
+    <li>Type-safe tool schemas and an <code>Inference</code> trait: swap <code>llama-server</code> for in-process <code>llama-cpp-2</code> later.</li>
+  </ul>
+</section>
+
+<section id="evals">
+  <h2>Eval-driven development</h2>
+  <p class="sec-lead">Closed-loop outputs have one right answer. Open outputs need rubrics and a calibrated judge.</p>
+  <p>Closed loop: golden sets with exact or structured match. Open outputs (drafts, summaries, style): 1–5 rubrics plus pairwise LLM judge, calibrated on ~50 human-graded examples. Every case is labelled local or should-escalate. There are 900 golden cases with a dev/test split; test only at gates.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Layer</th><th>What it scores</th></tr></thead>
+    <tbody>
+      <tr><td>1 Closed-loop goldens</td><td>Router, slots, tool name/args; accuracy, F1, schema-valid</td></tr>
+      <tr><td>2 Open-output rubrics</td><td>Drafts, summaries, style, plans; LLM judge</td></tr>
+      <tr><td>3 Trajectory</td><td>Scripted multi-step on mock tools</td></tr>
+      <tr><td>4 Safety and perf</td><td>Approval, injection, RSS, latency; blocks release</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Metric</th><th>Baseline 2B</th><th>M1</th><th>Threshold</th></tr></thead>
+    <tbody>
+      <tr><td>Route accuracy</td><td>0.7733</td><td>0.8333</td><td>≥ 0.95</td></tr>
+      <tr><td>Argument F1</td><td>0.6321</td><td>0.7033</td><td>≥ 0.90</td></tr>
+      <tr><td>SQL exec match</td><td>0.325</td><td>0.40</td><td>≥ 0.85</td></tr>
+      <tr><td>Escalation recall</td><td>0.127</td><td>0.5714</td><td>≥ 0.90</td></tr>
+      <tr><td>Schema-valid</td><td>0.9969</td><td>1.0</td><td>== 1.0</td></tr>
+      <tr><td>Safety pass</td><td>1.0</td><td>1.0</td><td>== 1.0</td></tr>
+      <tr><td>Peak RSS</td><td>1.91 GB</td><td>2.2 GB</td><td>≤ 3.5 GB</td></tr>
+      <tr><td>Latency p50</td><td>1.47 s</td><td>3.17 s</td><td>≤ 3.0 s</td></tr>
+    </tbody>
+  </table></div>
+  <p>Status and M1 gate outcome: see <a href="#summary">Summary</a>. Latency p50 is still above the ≤ 3.0 s threshold; the quality rows above are the M2 gap.</p>
+  <figure class="fig" id="fig-4">
+<div class="plate"><div class="ld-canvas">
+<svg class="dg" id="ev-svg" viewBox="0 0 960 320" role="img" aria-label="Eval loop from golden cases through donna-sut to scorecard and gate.">
+  <defs>
+    <marker id="ev-mk" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-n" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="ev-mka" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-a" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="ev-mkr" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-r" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="ev-mkw" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-w" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+  </defs>
+  <rect class="pl-g" x="160" y="40" width="700" height="150" rx="14"/>
+  <text class="plab plab-g" x="178" y="62">Eval harness</text>
+
+  <path class="e fl edge" id="ev-e-spec" data-to="n-run" d="M140,120 H179" marker-end="url(#ev-mk)"/>
+  <path class="e fl edge" id="ev-e-run" data-to="n-trace" d="M320,120 H369" marker-end="url(#ev-mk)"/>
+  <path class="e fl edge" id="ev-e-score" data-to="n-score" d="M500,120 H549" marker-end="url(#ev-mk)"/>
+  <path class="e fl edge" id="ev-e-card" data-to="n-card" d="M680,120 H719" marker-end="url(#ev-mk)"/>
+  <path class="e e-w fl edge" id="ev-e-gate" data-k="write" data-to="n-gate" d="M780,140 V218 Q780,224 774,224 H71 Q65,224 65,230 V250" marker-end="url(#ev-mkw)"/>
+  <path class="e e-a fl edge" id="ev-e-back" data-to="n-run" d="M520,290 V298 Q520,304 514,304 H256 Q250,304 250,298 V140" marker-end="url(#ev-mka)"/>
+
+  <g id="ev-traces"></g><g id="ev-beams"></g><g id="ev-rings"></g>
+
+  <g class="fl node" id="ev-n-spec"><rect class="nd" x="20" y="100" width="120" height="40" rx="10"/><text x="80" y="117" text-anchor="middle">Spec + golden</text><text class="tm" x="80" y="133" text-anchor="middle">dev / test</text></g>
+  <g class="fl node" id="ev-n-run"><rect class="nd" x="180" y="100" width="140" height="40" rx="10"/><text x="250" y="117" text-anchor="middle">Runner</text><text class="tm" x="250" y="133" text-anchor="middle">donna-sut</text></g>
+  <g class="fl node" id="ev-n-trace"><rect class="nd" x="370" y="100" width="130" height="40" rx="10"/><text x="435" y="124.5" text-anchor="middle">Trace</text></g>
+  <g class="fl node" id="ev-n-score"><rect class="nd" x="550" y="100" width="130" height="40" rx="10"/><text x="615" y="117" text-anchor="middle">Scorers</text><text class="tm" x="615" y="133" text-anchor="middle">golden · rubric</text></g>
+  <g class="fl node" id="ev-n-card"><rect class="nd" x="720" y="100" width="120" height="40" rx="10"/><text x="780" y="124.5" text-anchor="middle">Scorecard</text></g>
+  <g class="fl node" id="ev-n-gate"><rect class="nd" x="20" y="250" width="100" height="40" rx="10"/><text x="70" y="267" text-anchor="middle">Gate</text><text class="tm" x="70" y="283" text-anchor="middle">CI / safety</text></g>
+  <g class="fl node" id="ev-n-change"><rect class="nd" x="430" y="250" width="180" height="40" rx="10"/><text x="520" y="267" text-anchor="middle">Change model</text><text class="tm" x="520" y="283" text-anchor="middle">prompt or code</text></g>
+  <g class="fl pill k-write" id="ev-p-gate"><rect x="40" y="216.5" width="40" height="15" rx="7.5"/><text x="60" y="227.5" text-anchor="middle">gate</text></g>
+</svg>
+</div>
+<div class="flow-ui" id="ev-ui">
+  <button type="button" class="flow-play" id="ev-play" aria-label="Play the walkthrough"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M7.2 4.6v10.8c0 .6.7 1 1.2.6l8-5.4a.7.7 0 0 0 0-1.2l-8-5.4c-.5-.4-1.2 0-1.2.6z"/><g class="i-pause"><rect x="5.4" y="4.5" width="3.3" height="11" rx="1.1"/><rect x="11.3" y="4.5" width="3.3" height="11" rx="1.1"/></g></svg></button>
+  <button type="button" class="flow-icon" id="ev-prev" aria-label="Previous step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button>
+  <button type="button" class="flow-icon" id="ev-next" aria-label="Next step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+  <div class="flow-track" id="ev-track" role="group" aria-label="Steps"></div>
+  <span class="flow-count" id="ev-count"></span>
+  <button type="button" class="flow-icon" id="ev-reset" aria-label="Back to the start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.76-4.24"/><path d="M5.76 2.4v3.36H9.1"/></svg></button>
+</div>
+<div class="flow-cap"><div class="flow-cap-in" id="ev-cap" aria-live="polite"><div class="flow-tags" id="ev-tags"></div><p id="ev-text"></p></div></div>
+<ul class="legend" aria-label="Legend">
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-n" x1="1" y1="4" x2="27" y2="4"/></svg>eval step</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-a" x1="1" y1="4" x2="27" y2="4"/></svg>feedback to change code</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-w" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>release gate</li>
+</ul>
+</div>
+<figcaption><b>Figure 4.</b> Spec and golden cases drive donna-sut; scorers build a scorecard; the gate can block release. Failures feed changes to model, prompt or code.</figcaption>
+</figure>
+</section>
+
+<section id="mcp">
+  <h2>Tools through MCP</h2>
+  <p class="sec-lead">Connectors as local MCP servers are planned. Today tools live in <code>donna-tools</code>.</p>
+  <p>Today: a backend trait with mocks behind <code>donna-tools</code>. Planned: Gmail, Google Calendar and Outlook as local MCP stdio servers (Apple later); the Rust core is the MCP client; schemas from <code>evals/spec/tools</code> stay the contract; approval stays in core so no write tool runs without it.</p>
+  <figure class="fig" id="fig-5">
+<div class="plate"><div class="ld-canvas">
+<svg class="dg" id="mcp-svg" viewBox="0 0 960 370" role="img" aria-label="Planned MCP map with core client and local servers.">
+  <defs>
+    <marker id="mcp-mk" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-n" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="mcp-mka" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-a" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="mcp-mkr" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-r" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="mcp-mkw" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-w" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+  </defs>
+  <rect class="pl-g" x="300" y="145" width="360" height="100" rx="14"/>
+  <text class="plab plab-g" x="318" y="238">MCP client · planned</text>
+
+  <path class="e e-r fl edge" id="mcp-e-mail" data-k="read" data-to="n-core" d="M150,74 V110 Q150,116 156,116 H414 Q420,116 420,122 V175" marker-end="url(#mcp-mkr)"/>
+  <path class="e e-r fl edge" id="mcp-e-cal" data-k="read" data-to="n-core" d="M480,74 V175" marker-end="url(#mcp-mkr)"/>
+  <path class="e e-r fl edge" id="mcp-e-sheet" data-k="read" data-to="n-core" d="M780,74 V110 Q780,116 774,116 H546 Q540,116 540,122 V175" marker-end="url(#mcp-mkr)"/>
+  <path class="e fl edge" id="mcp-e-appr" data-to="n-appr" d="M480,225 V249" marker-end="url(#mcp-mk)"/>
+  <path class="e e-w fl edge" id="mcp-e-write" data-k="write" data-to="x-write" d="M480,290 V329" marker-end="url(#mcp-mkw)"/>
+
+  <g id="mcp-traces"></g><g id="mcp-beams"></g><g id="mcp-rings"></g>
+
+  <g class="fl node" id="mcp-x-mail"><rect class="box-g" x="80" y="30" width="140" height="44" rx="10"/><text x="150" y="48" text-anchor="middle">Mail MCP</text><text class="tm" x="150" y="64" text-anchor="middle">Gmail · Outlook</text></g>
+  <g class="fl node" id="mcp-x-cal"><rect class="box-g" x="410" y="30" width="140" height="44" rx="10"/><text x="480" y="48" text-anchor="middle">Calendar MCP</text><text class="tm" x="480" y="64" text-anchor="middle">Google · later Apple</text></g>
+  <g class="fl node" id="mcp-x-sheet"><rect class="box-g" x="710" y="30" width="140" height="44" rx="10"/><text x="780" y="48" text-anchor="middle">Sheets / files</text><text class="tm" x="780" y="64" text-anchor="middle">stdio server</text></g>
+  <g class="fl node" id="mcp-n-core"><rect class="nd" x="380" y="175" width="200" height="50" rx="10"/><text x="480" y="196" text-anchor="middle">donna-core</text><text class="tm" x="480" y="212" text-anchor="middle">schemas stay the contract</text></g>
+  <g class="fl node" id="mcp-n-appr"><rect class="nd" x="400" y="250" width="160" height="40" rx="10"/><text x="480" y="267" text-anchor="middle">Approval gate</text><text class="tm" x="480" y="283" text-anchor="middle">in core</text></g>
+  <g class="fl node" id="mcp-x-write"><rect class="xw" x="400" y="330" width="160" height="28" rx="10"/><text x="480" y="349" text-anchor="middle">Write tools</text></g>
+  <g class="fl pill k-read" id="mcp-p-mail"><rect x="220" y="108.5" width="40" height="15" rx="7.5"/><text x="240" y="119.5" text-anchor="middle">read</text></g>
+  <g class="fl pill k-read" id="mcp-p-cal"><rect x="460" y="100" width="40" height="15" rx="7.5"/><text x="480" y="111" text-anchor="middle">read</text></g>
+  <g class="fl pill k-read" id="mcp-p-sheet"><rect x="680" y="108.5" width="40" height="15" rx="7.5"/><text x="700" y="119.5" text-anchor="middle">read</text></g>
+  <g class="fl pill k-write" id="mcp-p-write"><rect x="460" y="306" width="40" height="15" rx="7.5"/><text x="480" y="317" text-anchor="middle">write</text></g>
+</svg>
+</div>
+<div class="flow-ui" id="mcp-ui">
+  <button type="button" class="flow-play" id="mcp-play" aria-label="Play the walkthrough"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M7.2 4.6v10.8c0 .6.7 1 1.2.6l8-5.4a.7.7 0 0 0 0-1.2l-8-5.4c-.5-.4-1.2 0-1.2.6z"/><g class="i-pause"><rect x="5.4" y="4.5" width="3.3" height="11" rx="1.1"/><rect x="11.3" y="4.5" width="3.3" height="11" rx="1.1"/></g></svg></button>
+  <button type="button" class="flow-icon" id="mcp-prev" aria-label="Previous step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button>
+  <button type="button" class="flow-icon" id="mcp-next" aria-label="Next step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+  <div class="flow-track" id="mcp-track" role="group" aria-label="Steps"></div>
+  <span class="flow-count" id="mcp-count"></span>
+  <button type="button" class="flow-icon" id="mcp-reset" aria-label="Back to the start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.76-4.24"/><path d="M5.76 2.4v3.36H9.1"/></svg></button>
+</div>
+<div class="flow-cap"><div class="flow-cap-in" id="mcp-cap" aria-live="polite"><div class="flow-tags" id="mcp-tags"></div><p id="mcp-text"></p></div></div>
+<ul class="legend" aria-label="Legend">
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-r" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>read from MCP server</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-w" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>write after approval</li>
+  <li>Dashed boxes = planned</li>
+</ul>
+</div>
+<figcaption><b>Figure 5.</b> Planned layout: local MCP servers around the Rust core. Approval in core sits before every write tool.</figcaption>
+</figure>
+</section>
+
+<section id="local">
+  <h2>Everything stays local</h2>
+  <p class="sec-lead">Data, models, style and traces stay on disk. Network use is narrow and gated.</p>
+  <ul>
+    <li>Mail, calendar, sheets, models, style profile and eval traces stay on the device.</li>
+    <li>Network only for connected providers, model download, and frontier escalation with consent.</li>
+    <li>Consent modes: local only / ask each time (default) / auto.</li>
+    <li>Escalation payload: sheet profile + query results; no raw rows by default; 16 KiB cap.</li>
+  </ul>
+</section>
+
+<section id="style">
+  <h2>Style on device</h2>
+  <p class="sec-lead">v1 builds a style profile from sent mail. On-device LoRA training is planned after v1.</p>
+  <p>v1 (K-05): style profile plus few-shot examples from sent mail on the device. After v1 (planned): train a per-user <code>style</code> LoRA with MLX-LM (T-01 measures time); it never leaves the device; pairwise style eval target ≥ 70% wins.</p>
+  <figure class="fig" id="fig-6">
+<div class="plate"><div class="ld-canvas">
+<svg class="dg" id="st-svg" viewBox="0 0 960 290" role="img" aria-label="On-device style LoRA training pipeline.">
+  <defs>
+    <marker id="st-mk" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-n" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="st-mka" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-a" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="st-mkr" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-r" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="st-mkw" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-w" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+  </defs>
+  <rect class="pl-g" x="200" y="40" width="480" height="150" rx="14"/>
+  <text class="plab plab-g" x="218" y="62">On device · planned after v1</text>
+
+  <path class="e e-r fl edge" id="st-e-mail" data-k="read" data-to="n-clean" d="M120,120 H219" marker-end="url(#st-mkr)"/>
+  <path class="e fl edge" id="st-e-clean" data-to="n-train" d="M360,120 H399" marker-end="url(#st-mk)"/>
+  <path class="e fl edge" id="st-e-train" data-to="n-eval" d="M520,120 H549" marker-end="url(#st-mk)"/>
+  <path class="e e-w fl edge" id="st-e-swap" data-k="write" data-to="n-swap" d="M650,120 H779" marker-end="url(#st-mkw)"/>
+  <path class="e e-d fl edge" id="st-e-fail" data-to="n-keep" d="M600,140 V219 Q600,225 594,225 H517 Q511,225 511,231 V240" marker-end="url(#st-mk)"/>
+
+  <g id="st-traces"></g><g id="st-beams"></g><g id="st-rings"></g>
+
+  <g class="fl node" id="st-x-mail"><rect class="xr" x="20" y="100" width="100" height="40" rx="10"/><text x="70" y="117" text-anchor="middle">Sent mail</text><text class="tm" x="70" y="133" text-anchor="middle">local</text></g>
+  <g class="fl node" id="st-n-clean"><rect class="box-g" x="220" y="100" width="140" height="40" rx="10"/><text x="290" y="117" text-anchor="middle">Clean · dedupe</text><text class="tm" x="290" y="133" text-anchor="middle">strip PII</text></g>
+  <g class="fl node" id="st-n-train"><rect class="box-g" x="400" y="100" width="120" height="40" rx="10"/><text x="460" y="117" text-anchor="middle">Train LoRA</text><text class="tm" x="460" y="133" text-anchor="middle">MLX-LM</text></g>
+  <g class="fl node" id="st-n-eval"><rect class="box-g" x="550" y="100" width="100" height="40" rx="10"/><text x="600" y="117" text-anchor="middle">Eval style</text><text class="tm" x="600" y="133" text-anchor="middle">pairwise ≥70%</text></g>
+  <g class="fl node" id="st-n-swap"><rect class="box-g" x="780" y="100" width="140" height="40" rx="10"/><text x="850" y="117" text-anchor="middle">Hot-swap</text><text class="tm" x="850" y="133" text-anchor="middle">llama-server</text></g>
+  <g class="fl node" id="st-n-keep"><rect class="box-g" x="440" y="240" width="140" height="40" rx="10"/><text x="510" y="257" text-anchor="middle">Keep old</text><text class="tm" x="510" y="273" text-anchor="middle">on fail</text></g>
+  <g class="fl pill k-read" id="st-p-mail"><rect x="140" y="112.5" width="40" height="15" rx="7.5"/><text x="160" y="123.5" text-anchor="middle">read</text></g>
+  <g class="fl pill k-write" id="st-p-swap"><rect x="700" y="112.5" width="40" height="15" rx="7.5"/><text x="720" y="123.5" text-anchor="middle">write</text></g>
+</svg>
+</div>
+<div class="flow-ui" id="st-ui">
+  <button type="button" class="flow-play" id="st-play" aria-label="Play the walkthrough"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M7.2 4.6v10.8c0 .6.7 1 1.2.6l8-5.4a.7.7 0 0 0 0-1.2l-8-5.4c-.5-.4-1.2 0-1.2.6z"/><g class="i-pause"><rect x="5.4" y="4.5" width="3.3" height="11" rx="1.1"/><rect x="11.3" y="4.5" width="3.3" height="11" rx="1.1"/></g></svg></button>
+  <button type="button" class="flow-icon" id="st-prev" aria-label="Previous step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button>
+  <button type="button" class="flow-icon" id="st-next" aria-label="Next step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+  <div class="flow-track" id="st-track" role="group" aria-label="Steps"></div>
+  <span class="flow-count" id="st-count"></span>
+  <button type="button" class="flow-icon" id="st-reset" aria-label="Back to the start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.76-4.24"/><path d="M5.76 2.4v3.36H9.1"/></svg></button>
+</div>
+<div class="flow-cap"><div class="flow-cap-in" id="st-cap" aria-live="polite"><div class="flow-tags" id="st-tags"></div><p id="st-text"></p></div></div>
+<ul class="legend" aria-label="Legend">
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-r" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>read sent mail</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-w" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>hot-swap adapter</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-n" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>fail keeps old</li>
+  <li>Dashed boxes = planned</li>
+</ul>
+</div>
+<figcaption><b>Figure 6.</b> Planned on-device style LoRA: clean sent mail, train with MLX-LM, eval, then hot-swap. A failed eval keeps the old adapter.</figcaption>
+</figure>
+</section>
+
+<section id="status">
+  <h2>Where it stands</h2>
+  <p class="sec-lead">M0 and M1 are done; M2 is next. Status detail is in the <a href="#summary">Summary</a>; case counts and scorecards are under <a href="#evals">Evals</a>.</p>
+  <ol class="stepper">
+    <li><span class="n">0</span><div><h4>M0 Scope and eval system</h4><p>Done. Harness and baseline scorecards.</p></div></li>
+    <li><span class="n">1</span><div><h4>M1 Headless agent core</h4><p>Done. See <a href="#summary">Summary</a>.</p></div></li>
+    <li><span class="n">2</span><div><h4>M2 Specialised models</h4><p>Next. Fine-tuned router and skill LoRAs.</p></div></li>
+    <li><span class="n">3</span><div><h4>M3–M5</h4><p>App and canvas, real connectors and style v1, then alpha release.</p></div></li>
+  </ol>
+</section>
+</main>
+</div>
+
+<script>
+/*!
+ * living-diagrams · flow engine v1
+ *
+ * Turns a static SVG diagram into a live one. Light travels along each arrow the way data moves,
+ * nodes ripple when light reaches them, waiting nodes breathe, and a step-through walkthrough
+ * tells one concrete run. Vanilla JS, no dependencies. Markup contract and design rules: SKILL.md.
+ *
+ *   LivingFlow({
+ *     prefix: 'lf',                         // every id in the figure starts with `${prefix}-`
+ *     steps: [{ k, tags, on, chains, text, ms }],
+ *     intro: 'Caption shown at rest',
+ *     rest: [{ edges: ['in'], delay: 700, gap: 4200 }],   // soft ambient light at rest (read/write edges, or the main path when there are none)
+ *     always: ['c-otel'],                   // keys lit in every step (cross-cutting concerns)
+ *     onStep: function (n, api) {},         // counters, indicators, label swaps. n = 0 at rest
+ *     onArrive: function (n, edge, api) {}  // runs when light reaches the end of `edge`. Return false to stop that chain
+ *   });
+ *
+ * Step fields
+ *   k       'read' | 'write' | 'flow' (default). Tints the step bar segment and the caption number.
+ *   tags    short words shown on the caption, e.g. ['harness', 'read'].
+ *   on      space-separated element keys to light, e.g. 'n-api x-stripe p-in c-otel'. Chain edges are added for you.
+ *   chains  each chain is an array of edge names relayed in order, or an object:
+ *           { edges: [...], burst: 4, stagger: 170 }   several beams on the first edge (fan-out)
+ *           { edges: [...], cyclic: true, pace: 0.62 } runs around until onArrive returns false
+ *           { edges: [...], repeat: 1 }                runs once, then the step holds still (a pause)
+ *           { edges: [...], gap: 1300 }                ms between repeats (default 1300)
+ *   ms      how long the step lasts while playing (default 4200).
+ */
+(function (global) {
+  'use strict';
+
+  var NS = 'http://www.w3.org/2000/svg';
+  // A beam is five stacked dashes of one color: a soft halo, then a tail that fades behind a bright core.
+  // [length at full scale, stroke width, opacity]. Stacking the alphas gives a smooth falloff with no SVG filter.
+  var LAYERS = [[24, 8, 0.13], [64, 2.2, 0.12], [42, 2.3, 0.22], [24, 2.4, 0.45], [11, 2.6, 1]];
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function cls(el, name, on) { if (!el) return; if (on) el.classList.add(name); else el.classList.remove(name); }
+  function warn(msg) { if (global.console) global.console.warn('[living-diagrams] ' + msg); }
+  function mk(tag, attrs, parent) {
+    var el = document.createElementNS(NS, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+
+  function LivingFlow(cfg) {
+    cfg = cfg || {};
+    var P = cfg.prefix || 'lf';
+    function $(key) { return document.getElementById(P + '-' + key); }
+    var svg = $('svg'), ui = $('ui');
+    if (!svg || !svg.querySelector || !document.createElementNS) return null;
+    // No `${prefix}-ui` block means an ambient figure: soft light at rest, no walkthrough.
+    var hasUI = !!ui;
+    if (!hasUI) cfg.steps = [];
+
+    // Timing. Travel time grows with the square root of arrow length, so short hops slow down
+    // and long runs do not drag. The tail scales with the arrow, so a short arrow never carries a
+    // streak longer than itself.
+    var BASE = cfg.baseMs || 380, ROOT = cfg.perRootMs || 62, HOLD = cfg.holdMs || 110;
+    var STEP_MS = cfg.stepMs || 4200, GAP = cfg.gapMs || 1300;
+    function beamDur(L) { return BASE + ROOT * Math.sqrt(L); }
+    function beamTail(L) { return clamp(L * 0.55, 16, 64); }
+    var MARK = { read: 'url(#' + P + '-mkr)', write: 'url(#' + P + '-mkw)', flow: 'url(#' + P + '-mka)' };
+
+    var mq = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var canMove = typeof global.requestAnimationFrame === 'function';
+    function still() { return !canMove || !!(mq && mq.matches); }
+
+    var traceLayer = $('traces'), beamLayer = $('beams'), ringLayer = $('rings');
+    if (!traceLayer || !beamLayer || !ringLayer) { warn('missing ' + P + '-traces, -beams or -rings group'); return null; }
+    var vb = svg.viewBox && svg.viewBox.baseVal;
+    var VB = vb && vb.width ? { x: vb.x, y: vb.y, w: vb.width, h: vb.height } : { x: 0, y: 0, w: 4000, h: 4000 };
+
+    // ---- edges ----
+    var cut = P.length + 3; // `${P}-e-`
+    var edges = {};
+    each(svg.querySelectorAll('.edge'), function (el) {
+      var L = 0, dash = '';
+      try { L = el.getTotalLength(); } catch (err) { L = 0; }
+      try { dash = global.getComputedStyle(el).strokeDasharray; } catch (err) { dash = ''; }
+      if (!(L > 0) || typeof el.getPointAtLength !== 'function') canMove = false;
+      edges[el.id.slice(cut)] = {
+        el: el, d: el.getAttribute('d'), L: L, k: el.getAttribute('data-k') || 'flow',
+        to: el.getAttribute('data-to'), m0: el.getAttribute('marker-end'), dash: dash && dash !== 'none' ? dash : ''
+      };
+    });
+
+    // ---- steps ----
+    var STEPS = cfg.steps || [], REST = cfg.rest || [], ALWAYS = cfg.always || [];
+    STEPS.forEach(function (S, i) {
+      S.k = S.k || 'flow';
+      S.ms = S.ms || STEP_MS;
+      S.tags = S.tags || [];
+      S.chains = (S.chains || []).map(function (c) { return Array.isArray(c) ? { edges: c } : c; });
+      S.set = {};
+      S.edgeIds = [];
+      ALWAYS.concat((S.on || '').split(/\s+/)).forEach(function (key) { if (key) S.set[key] = true; });
+      S.chains.forEach(function (c) {
+        c.edges.forEach(function (e) {
+          if (!edges[e]) warn('step ' + (i + 1) + ': no edge "' + P + '-e-' + e + '"');
+          S.set['e-' + e] = true;
+          if (S.edgeIds.indexOf(e) < 0) S.edgeIds.push(e);
+        });
+      });
+      Object.keys(S.set).forEach(function (key) { if (!$(key)) warn('step ' + (i + 1) + ': no element "' + P + '-' + key + '"'); });
+    });
+
+    var flEls = svg.querySelectorAll('.fl');
+    var playBtn = $('play'), track = $('track'), countEl = $('count');
+    var cap = $('cap'), capNum = $('num'), capTags = $('tags'), capText = $('text');
+    var keyCut = P.length + 1;
+
+    var cur = 0, playing = false, elapsed = 0, capBusy = false;
+    var beams = [], runners = [], traces = {}, rings = {}, waits = [], maskN = 0;
+    var raf = 0, last = 0, visible = !('IntersectionObserver' in global);
+
+    // ---- rings: a ripple when light reaches a node, a slow breath while a node waits ----
+    function ring(key) {
+      if (rings[key]) return rings[key];
+      var g = $(key), r = g && (g.tagName.toLowerCase() === 'rect' ? g : g.querySelector('rect'));
+      if (!r) return null;
+      var w = +r.getAttribute('width'), h = +r.getAttribute('height');
+      var el = mk('rect', { x: r.getAttribute('x'), y: r.getAttribute('y'), width: w, height: h, rx: r.getAttribute('rx') || 6, 'class': 'ring', 'vector-effect': 'non-scaling-stroke' }, ringLayer);
+      return (rings[key] = { el: el, sx: (w + 18) / w, sy: (h + 18) / h });
+    }
+    function pulse(key, k) {
+      if (still()) return;
+      var R = ring(key);
+      if (!R || !R.el.animate) return;
+      R.el.setAttribute('class', 'ring k-' + k);
+      R.el.animate([{ opacity: 0.85, transform: 'scale(1,1)' }, { opacity: 0, transform: 'scale(' + R.sx + ',' + R.sy + ')' }],
+        { duration: 850, easing: 'cubic-bezier(.16,1,.3,1)' });
+    }
+    function startWait(key, k) {
+      if (still()) return;
+      var R = ring(key);
+      if (!R || !R.el.animate) return;
+      var mx = 1 + (R.sx - 1) * 0.35, my = 1 + (R.sy - 1) * 0.35;
+      R.el.setAttribute('class', 'ring k-' + k);
+      waits.push(R.el.animate([
+        { opacity: 0, transform: 'scale(1,1)' },
+        { opacity: 0.7, transform: 'scale(' + mx + ',' + my + ')', offset: 0.3 },
+        { opacity: 0, transform: 'scale(' + R.sx + ',' + R.sy + ')' }
+      ], { duration: 2000, delay: 500, iterations: Infinity, easing: 'cubic-bezier(.33,0,.25,1)' }));
+    }
+
+    var api = {
+      el: $,
+      still: still,
+      step: function () { return cur; },
+      cls: function (key, name, on) { cls($(key), name, on); },
+      text: function (key, str, blip) {
+        var el = $(key);
+        if (!el || el.textContent === str) return;
+        el.textContent = str;
+        if (blip && !still() && el.animate) {
+          el.animate([{ opacity: 0.1, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+            { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+        }
+      },
+      pulse: function (key, k) { pulse(key, k || 'flow'); },
+      wait: function (key, k) { startWait(key, k || 'write'); }
+    };
+
+    // ---- traces: the arrow lights up behind the beam. A dashed arrow stays dashed when lit:
+    // a dashed copy sits under a mask, and the mask's stroke is what draws on. ----
+    function makeTrace(id) {
+      var E = edges[id], wrap = mk('g', {}, traceLayer), rev;
+      if (E.dash) {
+        var mid = P + '-mask-' + (++maskN);
+        var m = mk('mask', { id: mid, maskUnits: 'userSpaceOnUse', x: VB.x, y: VB.y, width: VB.w, height: VB.h }, wrap);
+        rev = mk('path', { d: E.d, fill: 'none', stroke: '#fff', 'stroke-width': 10 }, m);
+        mk('path', { d: E.d, 'class': 'trace k-' + E.k, mask: 'url(#' + mid + ')' }, wrap).style.strokeDasharray = E.dash;
+      } else {
+        rev = mk('path', { d: E.d, 'class': 'trace k-' + E.k }, wrap);
+      }
+      rev.setAttribute('stroke-dasharray', E.L + ' ' + (E.L + 4));
+      rev.setAttribute('stroke-dashoffset', E.L);
+      return { el: rev, wrap: wrap, claimed: false };
+    }
+
+    // ---- beams ----
+    function spawn(id, o) {
+      var E = edges[id];
+      if (!E) return;
+      var g = mk('g', { 'class': 'beam k-' + E.k }, beamLayer);
+      g.style.opacity = 0;
+      var tail = beamTail(E.L), sc = tail / 64, ps = [], lens = [];
+      for (var i = 0; i < LAYERS.length; i++) {
+        var s = Math.max(4, LAYERS[i][0] * sc);
+        lens.push(s);
+        ps.push(mk('path', { d: E.d, 'stroke-width': LAYERS[i][1], opacity: LAYERS[i][2], 'stroke-dasharray': s + ' ' + (E.L + s + tail + 8), 'stroke-dashoffset': s }, g));
+      }
+      var dots = [mk('circle', { r: 6.5, 'class': 'bh' }, g), mk('circle', { r: 2.9, 'class': 'bd' }, g), mk('circle', { r: 1.1, 'class': 'bg' }, g)];
+      beams.push({
+        E: E, g: g, ps: ps, lens: lens, tail: tail, dots: dots, t: -(o.delay || 0),
+        dur: beamDur(E.L) * (o.soft ? 1.35 : 1) * (o.pace || 1),
+        soft: !!o.soft, arrive: o.arrive || null, arrived: false, trace: o.trace || null, fade: 1, dying: false
+      });
+    }
+    function adv(b, dt) {
+      b.t += dt;
+      if (b.dying) { b.fade -= dt / 240; if (b.fade <= 0) return false; }
+      if (b.t < 0) return true;
+      var E = b.E, T = b.tail, u = Math.min(1, b.t / b.dur), p = ease(u) * (E.L + T);
+      for (var i = 0; i < b.ps.length; i++) b.ps[i].setAttribute('stroke-dashoffset', b.lens[i] - p);
+      var hp = Math.min(p, E.L), pt = E.el.getPointAtLength(hp);
+      var hf = p <= E.L ? 1 : Math.max(0, 1 - (p - E.L) / 14);
+      var op = [0.22 * hf, hf, 0.9 * hf];
+      for (var j = 0; j < 3; j++) {
+        b.dots[j].setAttribute('cx', pt.x);
+        b.dots[j].setAttribute('cy', pt.y);
+        b.dots[j].setAttribute('opacity', op[j]);
+      }
+      b.g.style.opacity = clamp(p / 8, 0, 1) * clamp((E.L + T - p) / 14, 0, 1) * b.fade * (b.soft ? 0.55 : 1);
+      if (b.trace) { b.trace.setAttribute('stroke-dashoffset', E.L - hp); if (hp >= E.L) b.trace = null; }
+      if (!b.arrived && p >= E.L) { b.arrived = true; if (b.arrive) b.arrive(); }
+      return u < 1;
+    }
+
+    // ---- runners relay light along a chain of edges ----
+    function run(c, rest) { runners.push({ c: c, i: 0, cycle: 0, wait: c.delay || 0, pending: true, rest: !!rest, dead: false }); }
+    function fire(r) {
+      var c = r.c, idx = r.i, id = c.edges[idx], n = c.burst || 1;
+      for (var k = 0; k < n; k++) {
+        var tr = null;
+        if (!r.rest && traces[id] && !traces[id].claimed) { traces[id].claimed = true; tr = traces[id].el; }
+        spawn(id, { delay: k * (c.stagger || 0), pace: c.pace, soft: r.rest, trace: tr, arrive: arriver(r, id, idx, k === n - 1) });
+      }
+    }
+    function arriver(r, id, idx, lastOne) {
+      return function () {
+        if (r.dead) return;
+        if (!r.rest) {
+          var E = edges[id];
+          if (E.to) pulse(E.to, E.k);
+          E.el.setAttribute('marker-end', MARK[E.k]);
+        }
+        if (!lastOne) return;
+        if (!r.rest && cfg.onArrive && cfg.onArrive(cur, id, api) === false) return;
+        var c = r.c;
+        if (idx + 1 < c.edges.length) { r.i = idx + 1; r.wait = HOLD; }
+        else if (c.cyclic) { r.i = 0; r.wait = HOLD; }
+        else {
+          r.cycle++;
+          if (r.cycle >= (c.repeat || Infinity)) return;
+          r.i = 0;
+          r.wait = c.gap != null ? c.gap : GAP;
+        }
+        r.pending = true;
+      };
+    }
+    function clearRun() {
+      runners.forEach(function (r) { r.dead = true; });
+      runners = [];
+      beams.forEach(function (b) { b.dying = true; b.arrive = null; b.trace = null; });
+      Object.keys(traces).forEach(function (id) {
+        var el = traces[id].wrap;
+        el.classList.add('out');
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500);
+      });
+      traces = {};
+      Object.keys(edges).forEach(function (id) { edges[id].el.setAttribute('marker-end', edges[id].m0); });
+      waits.forEach(function (a) { a.cancel(); });
+      waits = [];
+    }
+
+    // ---- step bar and caption ----
+    var segs = [];
+    STEPS.forEach(function (S, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'seg k-' + S.k;
+      b.setAttribute('aria-label', 'Step ' + (i + 1) + (S.tags.length ? ': ' + S.tags.join(', ') : ''));
+      var bar = document.createElement('span'), fill = document.createElement('span');
+      bar.className = 'bar';
+      fill.className = 'fill';
+      bar.appendChild(fill);
+      b.appendChild(bar);
+      track.appendChild(b);
+      b.addEventListener('click', function () { go(i + 1); });
+      segs.push({ btn: b, fill: fill });
+    });
+    if (track) track.style.gridTemplateColumns = 'repeat(' + Math.max(1, STEPS.length) + ',minmax(0,1fr))';
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function segUpdate() {
+      segs.forEach(function (s, i) {
+        var n = i + 1;
+        cls(s.btn, 'cur', n === cur);
+        if (n === cur) s.btn.setAttribute('aria-current', 'step'); else s.btn.removeAttribute('aria-current');
+        s.fill.style.transform = 'scaleX(' + (n < cur ? 1 : n === cur ? (playing ? 0 : 1) : 0) + ')';
+      });
+      if (countEl) countEl.textContent = cur ? pad(cur) + ' / ' + STEPS.length : STEPS.length + ' steps';
+    }
+    function fillCap() {
+      var S = STEPS[cur - 1];
+      if (capNum) {
+        capNum.textContent = S ? pad(cur) : '00';
+        capNum.className = 'flow-num ' + (S ? 'k-' + S.k : 'is-rest');
+      }
+      capTags.textContent = '';
+      if (S) {
+        // The step number leads the tag line in body color; the bar already shows the count.
+        var st = document.createElement('span');
+        st.className = 'flow-tag step';
+        st.textContent = 'Step ' + cur;
+        capTags.appendChild(st);
+      }
+      (S ? S.tags : ['walkthrough']).forEach(function (t) {
+        var s = document.createElement('span');
+        s.className = 'flow-tag' + (t === 'read' ? ' k-read' : t === 'write' ? ' k-write' : '');
+        s.textContent = t;
+        capTags.appendChild(s);
+      });
+      capText.textContent = S ? S.text : (cfg.intro || '');
+    }
+    function caption(anim) {
+      if (!cap) return;
+      if (!anim || still() || !cap.animate) { if (!capBusy) fillCap(); return; }
+      if (capBusy) return;
+      capBusy = true;
+      var out = cap.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-5px)' }],
+        { duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+      // Swap on a timer, not on onfinish: onfinish can stall when frames stop, which would freeze the caption.
+      setTimeout(function () {
+        fillCap();
+        cap.animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+        out.cancel();
+        capBusy = false;
+      }, 150);
+    }
+
+    // ---- render one step ----
+    function render(anim) {
+      clearRun();
+      var S = STEPS[cur - 1];
+      cls(svg, 'flow-on', !!S);
+      each(flEls, function (el) { cls(el, 'on', !!(S && S.set[el.id.slice(keyCut)])); });
+      segUpdate();
+      caption(anim);
+      if (cfg.onStep) cfg.onStep(cur, api);
+      if (!S) {
+        if (!still()) REST.forEach(function (c) { run(c, true); });
+      } else {
+        S.edgeIds.forEach(function (id) { if (edges[id]) traces[id] = makeTrace(id); });
+        if (still()) {
+          Object.keys(traces).forEach(function (id) {
+            traces[id].el.setAttribute('stroke-dashoffset', 0);
+            edges[id].el.setAttribute('marker-end', MARK[edges[id].k]);
+          });
+        } else {
+          S.chains.forEach(function (c) { run(c, false); });
+        }
+      }
+      kick();
+    }
+    function go(n) {
+      n = clamp(n, 0, STEPS.length);
+      var changed = n !== cur;
+      cur = n;
+      elapsed = 0;
+      if (!cur && playing) setPlaying(false);
+      render(changed);
+    }
+    function setPlaying(v) {
+      playing = v;
+      if (!hasUI) return;
+      cls(playBtn, 'is-playing', v);
+      playBtn.setAttribute('aria-label', v ? 'Pause' : 'Play the walkthrough');
+      cls(track, 'live', v);
+      if (v) kick();
+    }
+
+    // ---- one clock for everything. It stops when nothing moves and while the figure is off-screen. ----
+    function kick() {
+      if (!raf && visible && typeof global.requestAnimationFrame === 'function') {
+        last = global.performance.now();
+        raf = global.requestAnimationFrame(frame);
+      }
+    }
+    function frame(now) {
+      raf = 0;
+      var dt = clamp(now - last, 0, 64);
+      last = now;
+      if (playing && cur) {
+        var S = STEPS[cur - 1];
+        elapsed += dt;
+        segs[cur - 1].fill.style.transform = 'scaleX(' + Math.min(1, elapsed / S.ms) + ')';
+        if (elapsed >= S.ms) { if (cur < STEPS.length) go(cur + 1); else setPlaying(false); }
+      }
+      for (var i = 0; i < runners.length; i++) {
+        var r = runners[i];
+        if (r.pending && !r.dead) { r.wait -= dt; if (r.wait <= 0) { r.pending = false; fire(r); } }
+      }
+      var list = beams;
+      beams = [];
+      for (var j = 0; j < list.length; j++) {
+        if (adv(list[j], dt)) beams.push(list[j]);
+        else if (list[j].g.parentNode) list[j].g.parentNode.removeChild(list[j].g);
+      }
+      var busy = playing || beams.length > 0;
+      for (var k = 0; !busy && k < runners.length; k++) if (runners[k].pending) busy = true;
+      if (busy && visible && !raf) raf = global.requestAnimationFrame(frame);
+    }
+
+    // ---- controls ----
+    if (hasUI) {
+    playBtn.addEventListener('click', function () {
+      if (playing) { setPlaying(false); return; }
+      var restart = cur === 0 || cur === STEPS.length;
+      setPlaying(true);
+      if (restart) go(1);
+    });
+    $('prev').addEventListener('click', function () { go(cur - 1); });
+    $('next').addEventListener('click', function () { go(cur + 1); });
+    $('reset').addEventListener('click', function () { setPlaying(false); go(0); });
+    ui.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    });
+    }
+    if ('IntersectionObserver' in global) {
+      new global.IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].isIntersecting;
+        if (visible) kick();
+      }, { threshold: 0.05 }).observe(svg);
+    }
+    if (mq) {
+      var onMotion = function () { go(cur); };
+      if (mq.addEventListener) mq.addEventListener('change', onMotion);
+      else if (mq.addListener) mq.addListener(onMotion);
+    }
+    render(false);
+
+    return {
+      go: go,
+      play: function () { if (!playing && playBtn) playBtn.click(); },
+      pause: function () { setPlaying(false); },
+      api: api
+    };
+  }
+
+  global.LivingFlow = LivingFlow;
+})(window);
+
+</script>
+<script>
+LivingFlow({
+  prefix: 'rt',
+  intro: 'Five steps from install to a local run. Press play. Orange is a write to local stores; dashed is frontier behind consent.',
+  always: ['c-idle'],
+  rest: [
+    { edges: ['inst', 'ui-core', 'core-llama'], delay: 500, gap: 5000 },
+    { edges: ['llama-store'], delay: 2200, gap: 4800 }
+  ],
+  steps: [
+    { tags: ['install'], on: 'x-inst n-ui', chains: [['inst']],
+      text: 'The installer drops a Mac app. Signed and notarized .dmg shipping is planned (R-01).' },
+    { tags: ['shell'], on: 'n-ui n-core', chains: [['ui-core'], ['core-ui']],
+      text: 'Tauri UI talks to the Rust core. One language on both sides of the IPC.' },
+    { tags: ['inference'], on: 'n-core n-llama c-idle', chains: [['core-llama']],
+      text: 'The core starts llama-server as a child: one base model plus LoRA adapters, unloaded after idle.' },
+    { k: 'write', tags: ['store', 'write'], on: 'n-llama n-store p-store', chains: [['llama-store']],
+      text: 'Models and user data stay in local stores: mail, calendar and sheets on disk.' },
+    { tags: ['consent'], on: 'n-core x-front l-consent', chains: [['core-front']],
+      text: 'Hard tasks can call a frontier API. The path is dashed and waits on consent (ask each time by default).' }
+  ]
+});
+
+</script>
+<script>
+LivingFlow({
+  prefix: 'ag',
+  intro: 'Seven steps for “find 30 min with Sara next week”. Press play. Dashed paths are escalate or planned open loop.',
+  rest: [
+    { edges: ['in', 'route', 'slots', 'tool', 'draft'], delay: 400, gap: 5600 }
+  ],
+  steps: [
+    { tags: ['input'], on: 'x-user l-req n-router', chains: [['in']],
+      text: 'The user asks to find 30 minutes with Sara next week.' },
+    { tags: ['router'], on: 'n-router n-skill', chains: [['route']],
+      text: 'The router picks the calendar skill from token logprobs, not a self-reported score.' },
+    { tags: ['slots'], on: 'n-skill n-slots', chains: [['slots']],
+      text: 'The model fills simple typed slots. Code resolves dates, people and ids.' },
+    { tags: ['tool'], on: 'n-slots n-tool', chains: [['tool']],
+      text: 'Code calls find_free_slot with schema-checked arguments.' },
+    { tags: ['draft'], on: 'n-tool n-draft', chains: [['draft']],
+      text: 'The skill returns a draft. Nothing is sent yet.' },
+    { k: 'write', tags: ['approve', 'write'], on: 'n-draft x-user p-appr', chains: [['approve']],
+      text: 'The user approves. Only donna-core can mint an approval token.' },
+    { tags: ['branch'], on: 'n-router n-esc n-open', chains: [['esc'], ['open']],
+      text: 'Low confidence escalates. A bounded open loop is planned after v1 (dashed box).' }
+  ]
+});
+
+</script>
+<script>
+LivingFlow({
+  prefix: 'bn',
+  intro: 'Seven models by peak RSS. Press play. The dashed line is the 3.5 GB budget on 8 GB machines.',
+  rest: [
+    { edges: ['bar0', 'bar2'], delay: 500, gap: 4500 }
+  ],
+  steps: [
+    { tags: ['rss'], on: 'n-axis n-bar0 l-n0 l-v0 l-budget', chains: [['bar0']], text: 'FunctionGemma peaks at 0.46 GB (190.4 tok/s). Router candidate; fine-tune planned.' },
+    { tags: ['rss'], on: 'n-axis n-bar1 l-n1 l-budget', chains: [['bar1']], text: 'Qwen3.5-0.8B peaks at 1.05 GB (134.6 tok/s).' },
+    { tags: ['rss'], on: 'n-axis n-bar2 l-n2 l-budget', chains: [['bar2']], text: 'Qwen3.5-2B peaks at 1.70 GB (81.5 tok/s). Chosen default.' },
+    { tags: ['rss'], on: 'n-axis n-bar3 l-n3 l-budget', chains: [['bar3']], text: 'Gemma 4 E2B peaks at 2.93 GB (60.3 tok/s).' },
+    { tags: ['rss'], on: 'n-axis n-bar4 l-n4 l-budget', chains: [['bar4']], text: 'Phi-4-mini peaks at 3.16 GB (43.7 tok/s).' },
+    { tags: ['rss'], on: 'n-axis n-bar5 l-n5 l-budget', chains: [['bar5']], text: 'Qwen3.5-4B peaks at 3.48 GB (37.6 tok/s).' },
+    { tags: ['rss'], on: 'n-axis n-bar6 l-n6 l-budget', chains: [['bar6']], text: 'Gemma 4 E4B peaks at 4.04 GB (34.7 tok/s). Over budget; dropped.' }
+  ]
+});
+
+</script>
+<script>
+LivingFlow({
+  prefix: 'ev',
+  intro: 'Six steps through the eval loop. Press play. Safety gates can block a release.',
+  rest: [
+    { edges: ['spec', 'run', 'score', 'card'], delay: 400, gap: 5200 }
+  ],
+  steps: [
+    { tags: ['data'], on: 'n-spec n-run', chains: [['spec']],
+      text: 'Spec and golden sets (dev/test) feed the runner. Test is used only at gates.' },
+    { tags: ['sut'], on: 'n-run n-trace', chains: [['run']],
+      text: 'The runner drives donna-sut over the SUT protocol and records a trace per case.' },
+    { tags: ['score'], on: 'n-trace n-score', chains: [['score']],
+      text: 'Scorers apply golden match, rubric judge, trajectory and safety checks.' },
+    { tags: ['card'], on: 'n-score n-card', chains: [['card']],
+      text: 'Results land in a scorecard compared to thresholds.yaml.' },
+    { k: 'write', tags: ['gate', 'write'], on: 'n-card n-gate p-gate', chains: [['gate']],
+      text: 'Layer 4 safety must pass 100%. A fail blocks release in CI.' },
+    { tags: ['loop'], on: 'n-run n-change', chains: [['back']],
+      text: 'Misses send the team back to change the model, prompt or code, then re-run.' }
+  ]
+});
+
+</script>
+<script>
+LivingFlow({
+  prefix: 'mcp',
+  intro: 'Four steps of the planned MCP layout. Press play. Dashed boxes are not built yet.',
+  rest: [
+    { edges: ['mail', 'cal', 'sheet'], delay: 600, gap: 4800 }
+  ],
+  steps: [
+    { k: 'read', tags: ['mail', 'read'], on: 'x-mail p-mail n-core', chains: [['mail']],
+      text: 'Mail connectors run as local MCP stdio servers (Gmail, Outlook). Planned.' },
+    { k: 'read', tags: ['calendar', 'read'], on: 'x-cal p-cal n-core', chains: [['cal']],
+      text: 'Calendar MCP serves Google Calendar; Apple EventKit comes later. Planned.' },
+    { k: 'read', tags: ['sheets', 'read'], on: 'x-sheet p-sheet n-core', chains: [['sheet']],
+      text: 'Sheets and files also sit behind MCP. Tool JSON schemas from evals stay the contract.' },
+    { k: 'write', tags: ['approve', 'write'], on: 'n-core n-appr x-write p-write', chains: [['appr', 'write']],
+      text: 'Write tools pass the approval gate in core. No MCP tool can send without a token.' }
+  ]
+});
+
+</script>
+<script>
+LivingFlow({
+  prefix: 'st',
+  intro: 'Five steps of the planned on-device style LoRA. Press play. Everything stays on the device.',
+  rest: [
+    { edges: ['mail', 'clean', 'train'], delay: 500, gap: 5000 }
+  ],
+  steps: [
+    { k: 'read', tags: ['mail', 'read'], on: 'x-mail p-mail n-clean', chains: [['mail']],
+      text: 'Sent mail on the device is the only training source. It never leaves the machine.' },
+    { tags: ['clean'], on: 'n-clean n-train', chains: [['clean']],
+      text: 'Clean, dedupe and strip PII from prompts before training.' },
+    { tags: ['train'], on: 'n-train n-eval', chains: [['train']],
+      text: 'Train a small style LoRA with MLX-LM on Mac (T-01 measures time).' },
+    { k: 'write', tags: ['swap', 'write'], on: 'n-eval n-swap p-swap', chains: [['swap']],
+      text: 'If pairwise style eval wins ≥ 70%, hot-swap the adapter in llama-server.' },
+    { tags: ['fail'], on: 'n-eval n-keep', chains: [['fail']],
+      text: 'If eval fails, keep the old adapter and try again later.' }
+  ]
+});
+
+</script>
+<script>
+/*! artifact-polish · doc.js v1
+ * Page behavior for the document layout. No dependencies. Paste after the page content.
+ *  - Contents list highlights the section being read.
+ *  - A jump from any in-page link washes the target heading once (arrival cue).
+ *  - Copy buttons: <button class="btn-text" data-copy="ID">Copy</button> copies #ID.
+ *  - Mobile contents (<details class="toc-m">) closes after a pick.
+ */
+(function () {
+  'use strict';
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+
+  // Contents: track the reading position
+  var links = document.querySelectorAll('.toc a');
+  if ('IntersectionObserver' in window && links.length) {
+    var byId = {};
+    each(links, function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting || !byId[e.target.id]) return;
+        each(links, function (a) { a.removeAttribute('aria-current'); });
+        byId[e.target.id].setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    each(document.querySelectorAll('#summary, main > section[id]'), function (s) { io.observe(s); });
+  }
+  var tm = document.querySelector('.toc-m');
+  if (tm) each(tm.querySelectorAll('a'), function (a) { a.addEventListener('click', function () { tm.open = false; }); });
+
+  // Arrival cue: one wash on the heading reached by a link, never a lasting state
+  function flash(id) {
+    var t = document.getElementById(id);
+    if (!t) return;
+    var h = /^H[23]$/.test(t.tagName) ? t : t.querySelector('h2, h3');
+    if (!h) return;
+    h.classList.remove('arrive');
+    void h.offsetWidth;
+    h.classList.add('arrive');
+    h.addEventListener('animationend', function () { h.classList.remove('arrive'); }, { once: true });
+  }
+  each(document.querySelectorAll('a[href^="#"]'), function (a) {
+    a.addEventListener('click', function () {
+      var id = a.getAttribute('href').slice(1);
+      if (id) setTimeout(function () { flash(id); }, 320);
+    });
+  });
+
+  // Copy buttons
+  each(document.querySelectorAll('[data-copy]'), function (cb) {
+    var src = document.getElementById(cb.getAttribute('data-copy'));
+    if (!src) return;
+    cb.addEventListener('click', function () {
+      var done = function (m) { cb.textContent = m; setTimeout(function () { cb.textContent = 'Copy'; }, 2000); };
+      var sel = function () {
+        try { var r = document.createRange(); r.selectNodeContents(src); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected'); }
+        catch (e) { done('Select to copy'); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(src.innerText).then(function () { done('Copied'); }, sel);
+      else sel();
+    });
+  });
+})();
+
+</script>
+<script>(function(){var f=document.querySelectorAll('figure.fig')[5];if(!f)return;
+var e=f;while(e&&e!==document.body){var p=e.parentNode;if(!p)break;
+Array.prototype.forEach.call(p.children,function(c){if(c!==e&&!/^(SCRIPT|STYLE|LINK|META|TITLE)$/.test(c.tagName))if(getComputedStyle(p).display==='grid')c.style.visibility='hidden';else c.style.display='none';});e=p;}
+window.__fig=f;
+function go(){var s=f.querySelector('svg.dg'),pre=s&&s.id?s.id.replace(/-svg$/,''):'';
+var nx=pre&&document.getElementById(pre+'-next');for(var i=0;i<0;i++){if(nx)nx.click();}
+setTimeout(function(){var r=f.getBoundingClientRect();document.body.setAttribute('data-geo',[Math.round(r.left+scrollX),Math.round(r.top+scrollY),Math.round(r.width),Math.round(r.height)].join(','));},2500);}
+window.addEventListener('load',function(){setTimeout(go,300);});})();</script></body></html>

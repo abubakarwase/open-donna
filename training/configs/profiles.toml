@@ -1,0 +1,16 @@
+[day]
+memory_cap_gb = 6.0
+background_priority = true
+trainer_ok = true
+teacher_ok = false
+
+[night]
+# Local wall-clock window (inclusive start, exclusive end crossing midnight).
+window_start = "23:00"
+window_end = "07:00"
+memory_cap_gb = 10.5
+background_priority = false
+trainer_ok = true
+teacher_ok = true
+# While teacher (generate) runs, trainer must be paused.
+pause_trainer_while_teacher = true

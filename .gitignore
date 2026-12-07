@@ -14,3 +14,14 @@ node_modules/
 # OS
 .DS_Store
 *.log
+
+# Secrets (API keys, tokens)
+.env
+
+# Training / data
+training/.venv/
+training/state/
+training/weights/
+training/runs/
+training/vendor/
+data/

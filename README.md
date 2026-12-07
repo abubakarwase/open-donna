@@ -6,6 +6,8 @@ OpenDonna handles day-to-day work with email, calendar and spreadsheets using sm
 
 > Status: early development. The eval system (M0) and the headless agent core (M1) are built. There is no app or installer yet.
 
+Where the project is heading (demo walkthrough): https://claude.ai/artifact/XFRoGSNGxAiqNuVhFt5ycz
+
 ## Goals
 
 - **Install like normal software.** For non-technical people. No terminal, no setup steps.

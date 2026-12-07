@@ -1,0 +1,51 @@
+<figure class="fig" id="fig-2">
+<div class="plate"><div class="ld-canvas">
+<svg class="dg" id="ag-svg" viewBox="0 0 960 370" role="img" aria-label="Request through router, calendar skill, tool, draft and approve.">
+  <defs>
+    <marker id="ag-mk" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-n" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="ag-mka" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-a" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="ag-mkr" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-r" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+    <marker id="ag-mkw" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mk mk-w" d="M2.5,1.5 L8,5 L2.5,8.5"/></marker>
+  </defs>
+  <rect class="pl-g" x="140" y="40" width="700" height="200" rx="14"/>
+  <text class="plab plab-g" x="158" y="62">Closed loop</text>
+
+  <path class="e fl edge" id="ag-e-in" data-to="n-router" d="M120,150 H179" marker-end="url(#ag-mk)"/>
+  <path class="e fl edge" id="ag-e-route" data-to="n-skill" d="M300,150 H349" marker-end="url(#ag-mk)"/>
+  <path class="e fl edge" id="ag-e-slots" data-to="n-slots" d="M470,150 H519" marker-end="url(#ag-mk)"/>
+  <path class="e fl edge" id="ag-e-tool" data-to="n-tool" d="M640,150 H689" marker-end="url(#ag-mk)"/>
+  <path class="e fl edge" id="ag-e-draft" data-to="n-draft" d="M820,150 H849" marker-end="url(#ag-mk)"/>
+  <path class="e e-w fl edge" id="ag-e-approve" data-k="write" data-to="x-user" d="M895,170 V278 Q895,284 889,284 H71 Q65,284 65,278 V170" marker-end="url(#ag-mkw)"/>
+  <path class="e e-d fl edge" id="ag-e-esc" data-to="n-esc" d="M240,170 V319 Q240,325 246,325 H349" marker-end="url(#ag-mk)"/>
+  <path class="e e-d fl edge" id="ag-e-open" data-to="n-open" d="M240,170 V319 Q240,325 234,325 H121" marker-end="url(#ag-mk)"/>
+
+  <g id="ag-traces"></g><g id="ag-beams"></g><g id="ag-rings"></g>
+
+  <g class="fl node" id="ag-x-user"><rect class="xr" x="20" y="130" width="100" height="40" rx="10"/><text x="70" y="147" text-anchor="middle">User</text><text class="tm fl" id="ag-l-req" x="70" y="163" text-anchor="middle">30 min · Sara</text></g>
+  <g class="fl node" id="ag-n-router"><rect class="nd" x="180" y="130" width="120" height="40" rx="10"/><text x="240" y="154.5" text-anchor="middle">Router</text></g>
+  <g class="fl node" id="ag-n-skill"><rect class="nd" x="350" y="130" width="120" height="40" rx="10"/><text x="410" y="147" text-anchor="middle">Calendar</text><text class="tm" x="410" y="163" text-anchor="middle">skill</text></g>
+  <g class="fl node" id="ag-n-slots"><rect class="nd" x="520" y="130" width="120" height="40" rx="10"/><text x="580" y="147" text-anchor="middle">Slot fill</text><text class="tm" x="580" y="163" text-anchor="middle">typed</text></g>
+  <g class="fl node" id="ag-n-tool"><rect class="nd" x="690" y="130" width="130" height="40" rx="10"/><text x="755" y="147" text-anchor="middle">find_free_slot</text><text class="tm" x="755" y="163" text-anchor="middle">tool</text></g>
+  <g class="fl node" id="ag-n-draft"><rect class="nd" x="850" y="130" width="90" height="40" rx="10"/><text x="895" y="154.5" text-anchor="middle">Draft</text></g>
+  <g class="fl node" id="ag-n-esc"><rect class="nd" x="350" y="310" width="130" height="40" rx="10"/><text x="415" y="327" text-anchor="middle">Escalate</text><text class="tm" x="415" y="343" text-anchor="middle">low conf</text></g>
+  <g class="fl node" id="ag-n-open"><rect class="box-g" x="20" y="310" width="100" height="40" rx="10"/><text x="70" y="327" text-anchor="middle">Open loop</text><text class="tm" x="70" y="343" text-anchor="middle">planned</text></g>
+  <g class="fl pill k-write" id="ag-p-appr"><rect x="150" y="276.5" width="50" height="15" rx="7.5"/><text x="175" y="287.5" text-anchor="middle">approve</text></g>
+</svg>
+</div>
+<div class="flow-ui" id="ag-ui">
+  <button type="button" class="flow-play" id="ag-play" aria-label="Play the walkthrough"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M7.2 4.6v10.8c0 .6.7 1 1.2.6l8-5.4a.7.7 0 0 0 0-1.2l-8-5.4c-.5-.4-1.2 0-1.2.6z"/><g class="i-pause"><rect x="5.4" y="4.5" width="3.3" height="11" rx="1.1"/><rect x="11.3" y="4.5" width="3.3" height="11" rx="1.1"/></g></svg></button>
+  <button type="button" class="flow-icon" id="ag-prev" aria-label="Previous step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button>
+  <button type="button" class="flow-icon" id="ag-next" aria-label="Next step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+  <div class="flow-track" id="ag-track" role="group" aria-label="Steps"></div>
+  <span class="flow-count" id="ag-count"></span>
+  <button type="button" class="flow-icon" id="ag-reset" aria-label="Back to the start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.76-4.24"/><path d="M5.76 2.4v3.36H9.1"/></svg></button>
+</div>
+<div class="flow-cap"><div class="flow-cap-in" id="ag-cap" aria-live="polite"><div class="flow-tags" id="ag-tags"></div><p id="ag-text"></p></div></div>
+<ul class="legend" aria-label="Legend">
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-n" x1="1" y1="4" x2="27" y2="4"/></svg>closed-loop step</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-n" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>escalate or planned open loop</li>
+  <li><svg viewBox="0 0 28 8" aria-hidden="true"><line class="l-w" x1="1" y1="4" x2="27" y2="4" stroke-dasharray="4 5"/></svg>approve (side effect)</li>
+</ul>
+</div>
+<figcaption><b>Figure 2.</b> One calendar request through the closed loop. Dashed branches show escalate and the planned open loop.</figcaption>
+</figure>
